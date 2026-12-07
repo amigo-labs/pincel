@@ -7,8 +7,8 @@
 
 <p align="center">
   <a href="https://amigo-labs.dev/pincel/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Famigo-labs.dev%2Fbadges%2Fpincel%2Fstatus.json&style=flat-square" alt="Status"></a>
-  <a href="https://github.com/amigo-labs/amigo-pincel/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Famigo-labs.dev%2Fbadges%2Fpincel%2Fversion.json&style=flat-square" alt="Release"></a>
-  <a href="https://github.com/amigo-labs/amigo-pincel/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/amigo-labs/amigo-pincel/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+  <a href="https://github.com/amigo-labs/pincel/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Famigo-labs.dev%2Fbadges%2Fpincel%2Fversion.json&style=flat-square" alt="Release"></a>
+  <a href="https://github.com/amigo-labs/pincel/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/amigo-labs/pincel/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Famigo-labs.dev%2Fbadges%2Fpincel%2Flicense.json&style=flat-square" alt="License">
   <a href="https://amigo-labs.dev/pincel/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Famigo-labs.dev%2Fbadges%2Fpincel%2Fsite.json&style=flat-square" alt="amigo-labs.dev"></a>
 </p>
@@ -21,7 +21,7 @@ Pincel is a pixel-art and image editor in one app. **Pixel mode** makes sprites,
 ## Try it
 
 - **In the browser:** https://pincel.amigo-labs.dev/app
-- **Desktop:** installers for Windows, macOS and Linux are on the [latest release](https://github.com/amigo-labs/amigo-pincel/releases/latest). The installed app updates itself.
+- **Desktop:** installers for Windows, macOS and Linux are on the [latest release](https://github.com/amigo-labs/pincel/releases/latest). The installed app updates itself.
 
 ## Documentation
 

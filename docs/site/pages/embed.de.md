@@ -1,5 +1,5 @@
 > **Stand:** Der einbettbare Editor ist noch nicht auf npm veröffentlicht.
-> Verfolge den Stand auf [GitHub](https://github.com/amigo-labs/amigo-pincel);
+> Verfolge den Stand auf [GitHub](https://github.com/amigo-labs/pincel);
 > diese Seite beschreibt, was das Paket bringen wird.
 
 Pincel gibt es als `@amigo-labs/pincel`, ein Framework-unabhängiges npm-Paket. In
@@ -65,4 +65,4 @@ Eine Erwähnung freut uns trotzdem.
   für Pipelines.
 - Lua-Skripte von Aseprite werden nicht unterstützt und sind nicht geplant.
 
-[Quelltext auf GitHub](https://github.com/amigo-labs/amigo-pincel)
+[Quelltext auf GitHub](https://github.com/amigo-labs/pincel)

@@ -20,5 +20,5 @@ as people use it.
 ## The team
 
 Pincel is currently maintained by **amigo-labs**. Contributors are welcome — see
-the [GitHub repo](https://github.com/amigo-labs/amigo-pincel) for open issues and
+the [GitHub repo](https://github.com/amigo-labs/pincel) for open issues and
 the contributing guide.
