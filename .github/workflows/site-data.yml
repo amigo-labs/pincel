@@ -3,8 +3,8 @@
 # monogram) or ui/src/theme/ (the shared amigo app theme with Pincel's accent,
 # docs/specs/amigo-theme.md) no longer matches docs/site/project.yml. The
 # checks live in amigo-labs/website (docs/project-data.md); regenerate there:
-# `node scripts/monogram.ts amigo-labs/amigo-pincel --out ../amigo-pincel/assets/brand`
-# `node scripts/theme.ts amigo-labs/amigo-pincel --out ../amigo-pincel/ui/src/theme`
+# `node scripts/monogram.ts amigo-labs/pincel --out ../pincel/assets/brand`
+# `node scripts/theme.ts amigo-labs/pincel --out ../pincel/ui/src/theme`
 
 name: Site data
 

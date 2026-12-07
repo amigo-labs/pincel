@@ -43,6 +43,6 @@ tracked as feature specs indexed in `docs/specs/README.md`.
 
 Dual-licensed under MIT or Apache-2.0.
 
-[Pincel]: https://github.com/amigo-labs/amigo-pincel
+[Pincel]: https://github.com/amigo-labs/pincel
 [wasm-bindgen]: https://rustwasm.github.io/wasm-bindgen/
 [wasm-pack]: https://rustwasm.github.io/wasm-pack/

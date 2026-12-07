@@ -359,7 +359,7 @@ Below: a small section listing the team (probably just Daniel for now, with a no
 - **Updates:** how the self-updater works and how to turn it off.
 - **Web:** the editor needs no install — `[ Open Editor → ]`.
 
-Links point to `github.com/amigo-labs/amigo-pincel/releases/latest/download/<name>` with the stable asset names of `docs/RELEASING.md`, so the page never needs an edit for a release. Detection runs in the browser from the user agent (`src/lib/platform.ts`); nothing is sent or stored. Phones, tablets, ChromeOS and ARM Linux get no direct link.
+Links point to `github.com/amigo-labs/pincel/releases/latest/download/<name>` with the stable asset names of `docs/RELEASING.md`, so the page never needs an edit for a release. Detection runs in the browser from the user agent (`src/lib/platform.ts`); nothing is sent or stored. Phones, tablets, ChromeOS and ARM Linux get no direct link.
 
 ---
 

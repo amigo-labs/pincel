@@ -98,7 +98,7 @@ amigo-blinzel's updater:
   question is closed), on a background thread; "notify" only looks and
   shows a notice with Install / Later. Opening About checks too, unless
   the choice is "never check". Source:
-  `https://github.com/amigo-labs/amigo-pincel/releases/latest/download/latest.json`
+  `https://github.com/amigo-labs/pincel/releases/latest/download/latest.json`
   (only published releases are "latest").
 - **Verify:** the download's minisign signature is checked against the
   public key in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`).
@@ -272,7 +272,7 @@ One-time setup, in this order:
    400 kB.
 2. **Add the trusted publisher.** npmjs.com → the package → Settings →
    Trusted publisher → GitHub Actions, organization/repository
-   `amigo-labs/amigo-pincel`, workflow **`release-please.yml`**, no
+   `amigo-labs/pincel`, workflow **`release-please.yml`**, no
    environment.
 
    Not `release.yml`, although that is the file holding the `npm

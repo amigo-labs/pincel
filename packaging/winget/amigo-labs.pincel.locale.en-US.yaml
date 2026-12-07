@@ -6,7 +6,7 @@ PublisherUrl: https://github.com/amigo-labs
 PackageName: Pincel
 PackageUrl: https://pincel.amigo-labs.dev/
 License: MIT OR Apache-2.0
-LicenseUrl: https://github.com/amigo-labs/amigo-pincel/blob/main/LICENSE-MIT
+LicenseUrl: https://github.com/amigo-labs/pincel/blob/main/LICENSE-MIT
 ShortDescription: Pixel-art and image editor
 Description: A pixel-art and image editor in one app — a pixel-art editor at the feature level of Aseprite for game assets, and a paint.net-style layered image editor for photos, screenshots, mockups and artwork (PNG, JPEG, WebP, BMP, GIF, TIFF).
 Tags:
