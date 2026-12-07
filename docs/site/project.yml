@@ -175,7 +175,10 @@ comparisons:
           - yes
           - { mark: yes, note: { en: "via NW.js, ageing", de: "über NW.js, veraltet" } }
       - feature: { en: Embeddable as a library, de: Als Bibliothek einbettbar }
-        cells: [yes, no, no]
+        cells:
+          - { mark: partial, note: { en: "only the low-level @amigo-labs/pincel-wasm; the editor package is in progress", de: "nur das Low-Level-Paket @amigo-labs/pincel-wasm; das Editor-Paket ist in Arbeit" } }
+          - no
+          - no
       - feature: { en: Lua scripting / extensions, de: Lua-Skripte / Erweiterungen }
         cells:
           - { mark: no, note: Phase 2 }
