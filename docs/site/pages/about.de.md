@@ -22,4 +22,4 @@ benutzen.
 
 Pincel wird derzeit von **amigo-labs** gepflegt. Mitwirkende sind willkommen –
 offene Issues und den Leitfaden findest du im
-[GitHub-Repository](https://github.com/amigo-labs/amigo-pincel).
+[GitHub-Repository](https://github.com/amigo-labs/pincel).

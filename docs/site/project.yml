@@ -28,11 +28,12 @@ about:
     slices, animation tags, palettes and indexed color — the things you actually need.
     **Image mode** is a full paint.net-style editor for everything else — photos,
     screenshots, UI mockups, artwork — with layers, blend modes, brushes, selections,
-    transforms, effects and adjustments; it opens PNG, JPEG, WebP, BMP, GIF and TIFF
-    and saves OpenRaster so GIMP and Krita open it too.
+    transforms, effects and adjustments; it opens PNG, JPEG, JPEG XL, WebP, BMP, GIF,
+    TIFF, TGA, ICO, DDS and Photoshop files and saves OpenRaster so GIMP and Krita open
+    it too.
 
-    Both run offline as a PWA or as a desktop app, speak English and German, and work
-    on an iPad. Pincel is open source under MIT or Apache 2.0, and it will stay that
+    Both run offline as a PWA or as a desktop app, speak English, German, Spanish,
+    French, Japanese and Brazilian Portuguese, and work on an iPad. Pincel is open source under MIT or Apache 2.0, and it will stay that
     way. It uses Aseprite's documented file format and is not affiliated with the
     Aseprite project.
   de: |
@@ -43,11 +44,12 @@ about:
     was man wirklich braucht. Der **Bild-Modus** ist ein vollwertiger Editor im Stil von
     paint.net für alles andere – Fotos, Screenshots, UI-Entwürfe, Grafiken – mit Ebenen,
     Mischmodi, Pinseln, Auswahlen, Transformationen, Effekten und Korrekturen; er öffnet
-    PNG, JPEG, WebP, BMP, GIF und TIFF und speichert OpenRaster, das auch GIMP und Krita
-    öffnen.
+    PNG, JPEG, JPEG XL, WebP, BMP, GIF, TIFF, TGA, ICO, DDS und Photoshop-Dateien und
+    speichert OpenRaster, das auch GIMP und Krita öffnen.
 
-    Beide laufen offline als PWA oder als Desktop-App, sprechen Deutsch und Englisch und
-    funktionieren auf dem iPad. Pincel ist Open Source unter MIT oder Apache 2.0, und das
+    Beide laufen offline als PWA oder als Desktop-App, sprechen Deutsch, Englisch,
+    Spanisch, Französisch, Japanisch und brasilianisches Portugiesisch und funktionieren
+    auf dem iPad. Pincel ist Open Source unter MIT oder Apache 2.0, und das
     bleibt so. Es nutzt das dokumentierte Dateiformat von Aseprite und ist nicht mit dem
     Aseprite-Projekt verbunden.
 platforms: [windows, macos, linux, web]
@@ -73,16 +75,16 @@ features:
       de: Flüssiges Zoomen und Verschieben bis 64×, pixelgenau dargestellt, mit Mausrad-Zoom am Cursor und automatischem Einpassen beim Öffnen. WebGPU-Rendering mit Canvas2D als Rückfallebene.
   - title: { en: Tools, de: Werkzeuge }
     text:
-      en: Pencil, eraser, bucket, line, rectangles, ellipses, rounded rectangles, polygons, eyedropper, move, text, and rectangle / ellipse / lasso / polygon / magic-wand selections. Each tool is small, focused and built around pixel-perfect input.
-      de: Stift, Radierer, Füllen, Linie, Rechtecke, Ellipsen, abgerundete Rechtecke, Polygone, Pipette, Verschieben, Text sowie Rechteck-, Ellipsen-, Lasso-, Polygon- und Zauberstab-Auswahl. Jedes Werkzeug ist klein, fokussiert und auf pixelgenaue Eingabe gebaut.
+      en: Pencil, eraser, bucket, dithered gradient, line, rectangles, ellipses, rounded rectangles, polygons, eyedropper, move, text, and rectangle / ellipse / lasso / polygon / magic-wand selections, plus shading ink, symmetry and tiled mode for seamless tiles, and RotSprite rotation. Each tool is small, focused and built around pixel-perfect input.
+      de: Stift, Radierer, Füllen, gerasterter Verlauf, Linie, Rechtecke, Ellipsen, abgerundete Rechtecke, Polygone, Pipette, Verschieben, Text sowie Rechteck-, Ellipsen-, Lasso-, Polygon- und Zauberstab-Auswahl, dazu Schattier-Tinte, Symmetrie und Kachelmodus für nahtlose Kacheln und Drehen mit RotSprite. Jedes Werkzeug ist klein, fokussiert und auf pixelgenaue Eingabe gebaut.
   - title: { en: Layers, de: Ebenen }
     text:
       en: Image layers, group layers, blend modes, opacity, visibility and locking, with thumbnails and drag-to-reorder. The Aseprite layer model — round-trips through Pincel and back into Aseprite without loss.
       de: Bildebenen, Gruppen, Mischmodi, Deckkraft, Sichtbarkeit und Sperre, mit Vorschaubildern und Umsortieren per Ziehen. Das Ebenenmodell von Aseprite – verlustfrei hin und zurück zwischen Pincel und Aseprite.
   - title: { en: Frames and animation, de: Frames und Animation }
     text:
-      en: A timeline with per-frame durations, named tags with forward / reverse / ping-pong playback, onion skin, and sprite-sheet export with Aseprite-format JSON. Everything round-trips through the .aseprite file.
-      de: Eine Zeitleiste mit Dauer pro Frame, benannte Tags mit Vorwärts-, Rückwärts- und Ping-Pong-Wiedergabe, Zwiebelhaut und Sprite-Sheet-Export mit JSON im Aseprite-Format. Alles bleibt in der .aseprite-Datei erhalten.
+      en: A timeline with per-frame durations, named tags with forward / reverse / ping-pong playback, onion skin, and sprite-sheet export with Aseprite-format JSON. Export animated GIF and APNG, open animated GIF, APNG and WebP as animations, and cut a PNG sprite sheet into frames. Everything round-trips through the .aseprite file.
+      de: Eine Zeitleiste mit Dauer pro Frame, benannte Tags mit Vorwärts-, Rückwärts- und Ping-Pong-Wiedergabe, Zwiebelhaut und Sprite-Sheet-Export mit JSON im Aseprite-Format. Animierte GIF und APNG exportieren, animierte GIF, APNG und WebP als Animation öffnen und ein PNG-Sprite-Sheet in Frames zerlegen. Alles bleibt in der .aseprite-Datei erhalten.
   - title: Tilemaps
     text:
       en: First-class tilemap layers. Build a tileset, stamp tiles on the canvas, flip and rotate per tile, and edit a tile in place to update it everywhere it appears.
@@ -93,29 +95,36 @@ features:
       de: Benannte rechteckige Bereiche, wahlweise mit 9-Patch-Rändern und Drehpunkten, für Hitboxen, UI und Spiellogik. Deine Engine liest sie direkt aus der .aseprite-Datei.
   - title: { en: Palette, de: Palette }
     text:
-      en: New sprites start with DB32; switch to DB16, PICO-8, Game Boy or NES in one click. Import and export GIMP .gpl palettes, and recolor, add, delete and drag-reorder entries.
-      de: Neue Sprites starten mit DB32; mit einem Klick zu DB16, PICO-8, Game Boy oder NES wechseln. GIMP-Paletten (.gpl) importieren und exportieren, Einträge umfärben, hinzufügen, löschen und per Ziehen umsortieren.
+      en: New sprites start with DB32; switch to DB16, PICO-8, Game Boy or NES in one click. Import and export GIMP .gpl, Lospec .hex, JASC .pal and PNG palettes, and recolor, add, delete and drag-reorder entries.
+      de: Neue Sprites starten mit DB32; mit einem Klick zu DB16, PICO-8, Game Boy oder NES wechseln. Paletten als GIMP .gpl, Lospec .hex, JASC .pal und PNG importieren und exportieren, Einträge umfärben, hinzufügen, löschen und per Ziehen umsortieren.
   - title: { en: Open file formats, de: Offene Dateiformate }
     text:
-      en: Aseprite read and write are the source of truth — layer flags, user data and grid settings survive the trip. PNG frame export and sprite sheets with Aseprite-compatible JSON; Image mode saves OpenRaster (.ora). No proprietary format lock-in, ever.
-      de: Lesen und Schreiben von Aseprite sind die Grundlage – Ebenen-Flags, Benutzerdaten und Rastereinstellungen bleiben erhalten. PNG-Export einzelner Frames und Sprite-Sheets mit Aseprite-kompatiblem JSON; der Bild-Modus speichert OpenRaster (.ora). Nie ein proprietäres Format.
+      en: Aseprite read and write are the source of truth — layer flags, user data and grid settings survive the trip. PNG frame export and sprite sheets with Aseprite-compatible JSON, SVG export by tracing; Image mode saves OpenRaster (.ora). No proprietary format lock-in, ever.
+      de: Lesen und Schreiben von Aseprite sind die Grundlage – Ebenen-Flags, Benutzerdaten und Rastereinstellungen bleiben erhalten. PNG-Export einzelner Frames und Sprite-Sheets mit Aseprite-kompatiblem JSON, SVG-Export durch Nachzeichnen; der Bild-Modus speichert OpenRaster (.ora). Nie ein proprietäres Format.
   - title: { en: Image mode, de: Bild-Modus }
     text:
-      en: A paint.net-style editor in the same app for everything that is not pixel art. PNG, JPEG, WebP, BMP, GIF and TIFF open with layers, blend modes, brushes, shapes, text, selections, transforms and the full set of effects and adjustments. Save as OpenRaster to keep the layers, or export flat images.
-      de: Ein Editor im Stil von paint.net in derselben App für alles, was keine Pixel-Art ist. PNG, JPEG, WebP, BMP, GIF und TIFF öffnen mit Ebenen, Mischmodi, Pinseln, Formen, Text, Auswahlen, Transformationen und allen Effekten und Korrekturen. Als OpenRaster speichern, um die Ebenen zu behalten, oder flach exportieren.
+      en: A paint.net-style editor in the same app for everything that is not pixel art. PNG, JPEG, JPEG XL, WebP, BMP, GIF, TIFF, TGA, ICO, DDS and Photoshop PSD open with layers, blend modes, brushes, shapes, text, selections, transforms and the full set of effects and adjustments. Save as OpenRaster to keep the layers, or export flat images.
+      de: Ein Editor im Stil von paint.net in derselben App für alles, was keine Pixel-Art ist. PNG, JPEG, JPEG XL, WebP, BMP, GIF, TIFF, TGA, ICO, DDS und Photoshop-PSD öffnen mit Ebenen, Mischmodi, Pinseln, Formen, Text, Auswahlen, Transformationen und allen Effekten und Korrekturen. Als OpenRaster speichern, um die Ebenen zu behalten, oder flach exportieren.
   - title: { en: Tablet and pen, de: Tablet und Stift }
     text:
-      en: Two-finger pan and pinch-to-zoom in both modes. On-screen Shift and Alt toggles stand in for the keyboard, and the Image-mode brush follows pen pressure and tilt.
-      de: Verschieben und Pinch-Zoom mit zwei Fingern in beiden Modi. Umschalt- und Alt-Schalter auf dem Bildschirm ersetzen die Tastatur, und der Pinsel im Bild-Modus folgt Druck und Neigung des Stifts.
-    status: in-progress
+      en: Two-finger pan and pinch-to-zoom in both modes. On-screen Shift and Alt toggles stand in for the keyboard; the Image-mode brush follows pen pressure and tilt, and pen pressure sizes the Pixel-mode pencil and eraser.
+      de: Verschieben und Pinch-Zoom mit zwei Fingern in beiden Modi. Umschalt- und Alt-Schalter auf dem Bildschirm ersetzen die Tastatur; der Pinsel im Bild-Modus folgt Druck und Neigung des Stifts, und der Stiftdruck bestimmt die Größe von Stift und Radierer im Pixel-Modus.
   - title: { en: Desktop app, de: Desktop-App }
     text:
-      en: Native builds for Windows, macOS and Linux with the system file dialogs, file associations and "Open with" from Explorer, Finder or the file manager. It installs for you only, without administrator rights, and updates itself in the background — every update signature-checked.
-      de: Native Builds für Windows, macOS und Linux mit den Dateidialogen des Systems, Dateizuordnungen und „Öffnen mit“ aus Explorer, Finder oder Dateimanager. Er installiert sich nur für dich, ohne Administratorrechte, und hält sich im Hintergrund aktuell – jedes Update mit geprüfter Signatur.
+      en: Native builds for Windows, macOS and Linux with the system file dialogs, file associations and "Open with" from Explorer, Finder or the file manager. It installs for you only, without administrator rights; on first start you choose whether it updates itself in the background, only tells you about new versions, or never checks — every update signature-checked.
+      de: Native Builds für Windows, macOS und Linux mit den Dateidialogen des Systems, Dateizuordnungen und „Öffnen mit“ aus Explorer, Finder oder Dateimanager. Er installiert sich nur für dich, ohne Administratorrechte; beim ersten Start wählst du, ob er sich im Hintergrund aktualisiert, nur neue Versionen meldet oder nie nachsieht – jedes Update mit geprüfter Signatur.
   - title: { en: Offline in the browser, de: Offline im Browser }
     text:
-      en: Install Pincel from your browser as a PWA. It works offline, autosaves to IndexedDB and keeps your files on your device. The editor speaks English and German.
-      de: Pincel aus dem Browser als PWA installieren. Es funktioniert offline, speichert automatisch in IndexedDB und behält deine Dateien auf deinem Gerät. Der Editor spricht Deutsch und Englisch.
+      en: Install Pincel from your browser as a PWA. It works offline, autosaves to IndexedDB and keeps your files on your device. The editor speaks English, German, Spanish, French, Japanese and Brazilian Portuguese.
+      de: Pincel aus dem Browser als PWA installieren. Es funktioniert offline, speichert automatisch in IndexedDB und behält deine Dateien auf deinem Gerät. Der Editor spricht Deutsch, Englisch, Spanisch, Französisch, Japanisch und brasilianisches Portugiesisch.
+  - title: { en: Text recognition, de: Texterkennung }
+    text:
+      en: Tools ▸ Recognize Text… in Image mode reads English or German text from the image or a selection, ready to copy. The recognizer is a Rust port of Tesseract's and runs on your device; its language model downloads on first use.
+      de: Extras ▸ Text erkennen… im Bild-Modus liest englischen oder deutschen Text aus dem Bild oder einer Auswahl, bereit zum Kopieren. Die Erkennung ist eine Rust-Portierung von Tesseract und läuft auf deinem Gerät; ihr Sprachmodell lädt sie bei der ersten Nutzung herunter.
+  - title: { en: AI in the desktop app, de: KI in der Desktop-App }
+    text:
+      en: A Generate panel creates images and variants with ComfyUI — an installation you already run, or one Pincel sets up for you — and keeps prompt, model and seed on the generated layer. The Assistant panel lets Claude Code, Codex, Gemini CLI or opencode edit the open document, one undo step per answer, and View ▸ AI Agents… opens the editor to any MCP client on your computer.
+      de: Ein Generieren-Panel erzeugt Bilder und Varianten mit ComfyUI – einer Installation, die du schon hast, oder einer, die Pincel für dich einrichtet – und hält Prompt, Modell und Seed an der erzeugten Ebene fest. Im Assistenten-Panel bearbeiten Claude Code, Codex, Gemini CLI oder opencode das offene Dokument, ein Rückgängig-Schritt pro Antwort, und Ansicht ▸ KI-Agenten… öffnet den Editor für jeden MCP-Client auf deinem Computer.
   - title: { en: Embeddable, de: Einbettbar }
     text:
       en: An npm package to mount the same editor in any DOM element of your own tool, built on pincel-core (Rust → WASM). Read and write Aseprite files and listen for changes, no iframe.
@@ -337,7 +346,7 @@ downloads:
       en: |
         **Verify:** the checksums of all files are in `SHA256SUMS`. On Windows: `Get-FileHash pincel-windows-x64-setup.exe`; on macOS and Linux: `shasum -a 256` or `sha256sum`.
 
-        **Updates:** the desktop app asks GitHub at most once a day for a new version, downloads it in the background, and checks its signature before installing; it takes effect at the next start (on Windows once you quit Pincel). Help → **Check for Updates…** checks right away, Help → **Install Updates Automatically** turns it off. The .deb and .rpm packages and an AppImage that was not installed with `--install` leave updates to you.
+        **Updates:** on first start the desktop app asks how to handle updates: install automatically (recommended), only notify you, or never check. Set to install automatically, it asks GitHub at most once a day for a new version, downloads it in the background, and checks its signature before installing; it takes effect at the next start (on Windows once you quit Pincel). Help → **Check for Updates…** (on macOS in the Pincel menu) checks right away; the About dialog changes the choice. The .deb and .rpm packages and an AppImage that was not installed with `--install` leave updates to you.
 
         **MCP server:** rename the downloaded `pincel-mcp-…` file to `pincel-mcp` (`pincel-mcp.exe` on Windows), make it executable (`chmod +x`) and put it on your `PATH`. Options: `--workspace <dir>` (default: the current folder; files are read and written only inside it) and `--read-only`.
 
@@ -345,7 +354,7 @@ downloads:
       de: |
         **Prüfen:** Die Prüfsummen aller Dateien stehen in `SHA256SUMS`. Unter Windows: `Get-FileHash pincel-windows-x64-setup.exe`, unter macOS und Linux: `shasum -a 256` bzw. `sha256sum`.
 
-        **Updates:** Die Desktop-App fragt höchstens einmal am Tag bei GitHub nach einer neuen Version, lädt sie im Hintergrund und prüft vor der Installation ihre Signatur; aktiv wird sie beim nächsten Start (unter Windows, sobald du Pincel beendest). Hilfe → **Nach Updates suchen…** prüft sofort, Hilfe → **Updates automatisch installieren** schaltet es ab. Die Pakete .deb und .rpm sowie ein AppImage, das nicht mit `--install` installiert wurde, überlassen Updates dir.
+        **Updates:** Beim ersten Start fragt die Desktop-App, wie sie mit Updates umgehen soll: automatisch installieren (empfohlen), nur benachrichtigen oder nie nachsehen. Steht sie auf automatisch, fragt sie höchstens einmal am Tag bei GitHub nach einer neuen Version, lädt sie im Hintergrund und prüft vor der Installation ihre Signatur; aktiv wird sie beim nächsten Start (unter Windows, sobald du Pincel beendest). Hilfe → **Nach Updates suchen…** (unter macOS im Menü „Pincel“) prüft sofort; der Dialog „Über Pincel“ ändert die Wahl. Die Pakete .deb und .rpm sowie ein AppImage, das nicht mit `--install` installiert wurde, überlassen Updates dir.
 
         **MCP-Server:** Die heruntergeladene Datei `pincel-mcp-…` in `pincel-mcp` umbenennen (`pincel-mcp.exe` unter Windows), ausführbar machen (`chmod +x`) und in den `PATH` legen. Optionen: `--workspace <dir>` (Standard: der aktuelle Ordner; Dateien werden nur darin gelesen und geschrieben) und `--read-only`.
 

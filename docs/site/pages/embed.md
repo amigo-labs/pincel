@@ -1,5 +1,5 @@
 > **Status:** the embeddable editor isn't published on npm yet. Follow along on
-> [GitHub](https://github.com/amigo-labs/amigo-pincel); this page describes what
+> [GitHub](https://github.com/amigo-labs/pincel); this page describes what
 > the package will ship.
 
 Pincel ships as `@amigo-labs/pincel`, a framework-agnostic npm package. Mount it
@@ -64,4 +64,4 @@ us, that's nice.
   pipelines.
 - Aseprite Lua scripts are not supported and not planned.
 
-[Source on GitHub](https://github.com/amigo-labs/amigo-pincel)
+[Source on GitHub](https://github.com/amigo-labs/pincel)
