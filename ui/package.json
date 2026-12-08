@@ -1,7 +1,7 @@
 {
   "name": "pincel-ui",
   "private": true,
-  "version": "1.21.0",
+  "version": "1.21.1",
   "type": "module",
   "scripts": {
     "preinstall": "node scripts/check-wasm-pkg.mjs",

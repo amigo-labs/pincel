@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.21.1](https://github.com/amigo-labs/pincel/compare/v1.21.0...v1.21.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* point the desktop updater and winget at amigo-labs/pincel ([8cdd3d4](https://github.com/amigo-labs/pincel/commit/8cdd3d476e34f8e338684f2273d3135879409670))
+* point the desktop updater and winget at amigo-labs/pincel ([596d4db](https://github.com/amigo-labs/pincel/commit/596d4dbdd795e195049c3f010cdd3a5c3b93ffa2))
+
 ## [1.21.0](https://github.com/amigo-labs/amigo-pincel/compare/v1.20.0...v1.21.0) (2026-11-26)
 
 
