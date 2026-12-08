@@ -136,7 +136,7 @@ dependencies = [
 
 [[package]]
 name = "aseprite-writer"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "aseprite-loader",
  "flate2",
@@ -3440,7 +3440,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
 name = "pincel-agent"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "image",
  "pincel-core",
@@ -3454,7 +3454,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-core"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "ab_glyph",
  "aseprite-loader",
@@ -3471,7 +3471,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-effects"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "libm",
  "multiversion",
@@ -3481,7 +3481,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-image-core"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "ab_glyph",
  "criterion",
@@ -3504,7 +3504,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-image-wasm"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",
@@ -3525,7 +3525,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-mcp"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "fontdb",
  "pincel-agent",
@@ -3535,7 +3535,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-ocr"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "criterion",
  "pincel-effects",
@@ -3545,7 +3545,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-palette"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "png",
  "thiserror 2.0.21",
@@ -3553,7 +3553,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-tauri"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "flate2",
  "fontdb",
@@ -3579,7 +3579,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-trace"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "criterion",
  "thiserror 2.0.21",
@@ -3587,7 +3587,7 @@ dependencies = [
 
 [[package]]
 name = "pincel-wasm"
-version = "1.21.0"
+version = "1.21.1"
 dependencies = [
  "pincel-agent",
  "pincel-core",
