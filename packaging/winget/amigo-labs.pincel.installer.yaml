@@ -34,7 +34,7 @@ FileExtensions:
   - tiff
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/amigo-labs/amigo-pincel/releases/download/v{{VERSION}}/pincel-windows-x64-setup.exe
+    InstallerUrl: https://github.com/amigo-labs/pincel/releases/download/v{{VERSION}}/pincel-windows-x64-setup.exe
     InstallerSha256: "{{SHA256_X64}}"
 ManifestType: installer
 ManifestVersion: 1.9.0

@@ -183,7 +183,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMwOTg1MDRDMTUzOEI4RjYKUldUMnVEZ1ZURkNZTUd1ZSsyS2grT05uc1U1aWdPazgvaVlsTlgrdm8zRHE1SEFIN0FTNjhMZksK",
       "endpoints": [
-        "https://github.com/amigo-labs/amigo-pincel/releases/latest/download/latest.json"
+        "https://github.com/amigo-labs/pincel/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"
