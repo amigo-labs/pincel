@@ -74,7 +74,7 @@
     for (const id of layerTreeOrder(doc)) {
       const kind = doc.layerKind(id);
       const editable = doc.layerEditable(id);
-      const ownPrivate = doc.layerMarkedPrivate(id);
+      const parent = doc.layerParent(id);
       const generation = generationOf(doc, id);
       list.push({
         key: String(id),
@@ -84,8 +84,8 @@
         visible: doc.layerVisible(id),
         locked: !editable,
         lockedByParent: editable && doc.layerLocked(id),
-        private: ownPrivate,
-        privateByParent: !ownPrivate && doc.layerPrivate(id),
+        private: doc.layerMarkedPrivate(id),
+        privateByParent: parent !== undefined && doc.layerPrivate(parent),
         opacity: doc.layerOpacity(id) / 255,
         blend: doc.layerBlendMode(id),
         depth: doc.layerDepth(id),

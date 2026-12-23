@@ -77,6 +77,29 @@ for (const mode of ['pixel', 'image'] as Mode[]) {
     expect((await layerList(page)).map((l) => l.private)).toEqual([true, true]);
   });
 
+  test(`AC-02 ${mode}: a layer marked before its group is locked in by the group too`, async ({
+    page,
+  }) => {
+    await startDesktop(page, mode);
+    await page.getByRole('button', { name: 'Add group' }).click();
+    await rows(page).nth(1).getByRole('button', { name: /^Drag to reorder / }).press('Alt+ArrowRight');
+    await expect(rows(page).nth(1)).toHaveAttribute('data-depth', '1');
+    // The layer first, then the group around it.
+    await select(page, 1);
+    await privateSwitch(page).click();
+    await select(page, 0);
+    await privateSwitch(page).click();
+    await select(page, 1);
+    await expect(privateSwitch(page)).toBeChecked();
+    await expect(privateSwitch(page)).toBeDisabled();
+    // The group unmarked: the layer keeps its own mark and its switch.
+    await select(page, 0);
+    await privateSwitch(page).click();
+    await select(page, 1);
+    await expect(privateSwitch(page)).toBeChecked();
+    await expect(privateSwitch(page)).toBeEnabled();
+  });
+
   test(`AC-05 AC-06 AC-08 ${mode}: the Assistant gets neither the name nor the pixels`, async ({
     page,
   }) => {
