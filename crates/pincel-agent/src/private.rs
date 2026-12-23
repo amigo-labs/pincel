@@ -10,7 +10,7 @@
 //! layer stack or the whole canvas run on the document as it is — they
 //! return no pixels, and their undo steps must hold the real visibility.
 
-use pincel_core::{LayerId, LayerKind};
+use pincel_core::{ColorMode, FrameIndex, LayerId, LayerKind};
 use pincel_image_core::command::{Command, SetLayerVisible};
 use serde_json::json;
 
@@ -43,6 +43,11 @@ pub(crate) enum Rule {
     Insert,
     /// Writes the document to a file: flat formats are refused (AC-10).
     Save,
+    /// Deletes a frame: refused when a private layer has content on it.
+    RemoveFrame,
+    /// Changes a palette color: refused in an indexed document, where it
+    /// recolors the pixels of every layer.
+    Recolor,
     /// Never runs beside a private layer, for the reason given.
     Refused(&'static str),
 }
@@ -61,7 +66,6 @@ pub(crate) fn rule(name: &str, args: &Args) -> Option<Rule> {
         | "layer.move"
         | "frame.list"
         | "frame.add"
-        | "frame.remove"
         | "frame.set_duration"
         | "tag.list"
         | "tag.add"
@@ -70,7 +74,6 @@ pub(crate) fn rule(name: &str, args: &Args) -> Option<Rule> {
         | "palette.get"
         | "palette.set"
         | "palette.load_preset"
-        | "palette.set_entry"
         | "palette.add_entry"
         | "palette.remove_entry"
         | "palette.move_entry"
@@ -141,6 +144,8 @@ pub(crate) fn rule(name: &str, args: &Args) -> Option<Rule> {
         "layer.merge_down" => Rule::MergeDown,
         "layer.add" | "layer.import" => Rule::Insert,
         "doc.save" => Rule::Save,
+        "frame.remove" => Rule::RemoveFrame,
+        "palette.set_entry" => Rule::Recolor,
         "layer.merge_visible" | "layer.flatten" => {
             Rule::Refused("it would bake the private layer into another one")
         }
@@ -185,8 +190,15 @@ pub(crate) fn guard(ws: &mut Workspace, name: &str, args: &Args) -> Result<Hidde
         "this tool has no rule for private layers yet",
     ));
     layers.check(name, rule, args)?;
-    if rule == Rule::Save {
-        check_save(entry, args)?;
+    match (rule, &*entry) {
+        (Rule::Save, _) => check_save(entry, args)?,
+        (Rule::RemoveFrame, Entry::Pixel(d)) => check_remove_frame(d, args)?,
+        (Rule::Recolor, Entry::Pixel(d)) if d.sprite.color_mode != ColorMode::Rgba => {
+            return Err(AgentError::tool(
+                "`palette.set_entry` is not available while the indexed document has a private layer: the new color would show in its pixels too",
+            ));
+        }
+        _ => {}
     }
     if matches!(rule, Rule::Composite | Rule::Target) {
         match entry {
@@ -250,6 +262,23 @@ pub(crate) fn release(
         out.json["private_layers_omitted"] = json!(n);
     }
     Ok(out)
+}
+
+/// Refuse to delete a frame that holds pixels of a private layer.
+fn check_remove_frame(doc: &Doc, args: &Args) -> Result<(), AgentError> {
+    // Without a frame the tool reports its own error.
+    let Some(frame) = args.u32("frame")?.map(FrameIndex::new) else {
+        return Ok(());
+    };
+    let s = &doc.sprite;
+    match s
+        .layers
+        .iter()
+        .find(|l| s.layer_private(l.id) && doc.cels.get(l.id, frame).is_some())
+    {
+        Some(l) => Err(refused(l.id.0)),
+        None => Ok(()),
+    }
 }
 
 /// Refuse to write a flat file, which would hold the private pixels.

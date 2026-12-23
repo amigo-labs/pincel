@@ -1,6 +1,7 @@
 //! Private layers stay out of everything an agent gets
 //! (docs/specs/agent-private-layers.md AC-05 … AC-11, AC-13, AC-14).
 
+use pincel_core::{ColorMode, FrameIndex, LayerId};
 use pincel_image_core::codec::{from_ora_bytes, to_png_bytes};
 use pincel_image_core::{Color, ImageBuffer};
 use serde_json::{Value, json};
@@ -445,6 +446,50 @@ fn tiles_of_a_private_tilemap_layer_stay_private() {
     }
     let e = s.err("tilemap.get", json!({ "layer": layer }));
     assert!(e.contains("is private"), "{e}");
+    assert_eq!(snapshot(&s, &id), before);
+}
+
+#[test]
+fn removing_a_frame_with_private_content_is_refused() {
+    let (mut s, id) = secret_doc(false);
+    s.ok("frame.add", json!({}));
+    // Only frame 0 holds a private cel; an empty frame may go.
+    match s.ws.entry_mut(&id).expect("doc") {
+        crate::workspace::Entry::Pixel(d) => {
+            d.cels.remove(LayerId::new(1), FrameIndex::new(1));
+        }
+        crate::workspace::Entry::Image(_) => unreachable!("a Pixel document"),
+    }
+    let before = snapshot(&s, &id);
+    let e = s.err("frame.remove", json!({ "frame": 0 }));
+    assert!(e.contains("layer 1 is private"), "{e}");
+    assert_eq!(snapshot(&s, &id), before);
+    s.ok("frame.remove", json!({ "frame": 1 }));
+    // The private cel is still there.
+    assert!(
+        s.cel_rgba(&id, 1, 0)
+            .chunks(4)
+            .any(|p| p == [255, 0, 255, 255])
+    );
+}
+
+#[test]
+fn recoloring_an_indexed_document_with_a_private_layer_is_refused() {
+    let (mut s, id) = secret_doc(false);
+    let entry = json!({ "index": 1, "color": "#123456" });
+    // Pixels of an rgba document do not depend on the palette.
+    s.ok("palette.set_entry", entry.clone());
+    match s.ws.entry_mut(&id).expect("doc") {
+        crate::workspace::Entry::Pixel(d) => {
+            d.sprite.color_mode = ColorMode::Indexed {
+                transparent_index: 0,
+            };
+        }
+        crate::workspace::Entry::Image(_) => unreachable!("a Pixel document"),
+    }
+    let before = snapshot(&s, &id);
+    let e = s.err("palette.set_entry", entry);
+    assert!(e.contains("private layer"), "{e}");
     assert_eq!(snapshot(&s, &id), before);
 }
 
