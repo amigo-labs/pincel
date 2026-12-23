@@ -58,7 +58,10 @@ impl Command for FlattenImage {
             buf.data = std::mem::take(&mut out);
             new_cels.insert(Cel::image(new_id, frame, buf));
         }
-        let layers = std::mem::replace(&mut doc.layers, vec![Layer::image(new_id, "Flattened")]);
+        let mut flat = Layer::image(new_id, "Flattened");
+        // It shows the private pixels too (agent-private-layers AC-04).
+        flat.private = doc.layers.iter().any(|l| l.private);
+        let layers = std::mem::replace(&mut doc.layers, vec![flat]);
         let old_cels = std::mem::replace(cels, new_cels);
         self.new_id = Some(new_id);
         self.prior = Some((layers, old_cels));

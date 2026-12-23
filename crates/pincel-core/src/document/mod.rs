@@ -242,6 +242,24 @@ impl Sprite {
         false
     }
 
+    /// `true` when agents must never see layer `id`: the layer or any group
+    /// it is nested in is marked private
+    /// (docs/specs/agent-private-layers.md). Unknown ids report `false`.
+    pub fn layer_private(&self, id: LayerId) -> bool {
+        let mut next = Some(id);
+        // Bounded by the layer count so a malformed parent cycle cannot hang.
+        for _ in 0..=self.layers.len() {
+            let Some(layer) = next.and_then(|i| self.layer(i)) else {
+                return false;
+            };
+            if layer.private {
+                return true;
+            }
+            next = layer.parent;
+        }
+        false
+    }
+
     /// Look up a tileset by id. Returns `None` if no tileset has the given id.
     pub fn tileset(&self, id: TilesetId) -> Option<&Tileset> {
         self.tilesets.iter().find(|t| t.id == id)

@@ -40,8 +40,8 @@ pub use command::{
     ROTSPRITE_MAX_SIDE, ReframeCanvas, RemoveFrame, RemoveLayer, RemovePaletteEntry, RemoveSlice,
     RemoveTag, ReorderLayer, ReplaceCelPixels, ReplacePalette, RotateCel, RotateMethod, ScaleImage,
     SetFrameDuration, SetGrid, SetLayerBlendMode, SetLayerEditable, SetLayerName, SetLayerOpacity,
-    SetLayerVisible, SetPaletteColor, SetPixel, SetSliceKey, SetTagDirection, SetTagName,
-    SetTagRange, SetTilePixel, ShapeKind, ShapeMode, ShapeStyle, TextAlign, TextStyle,
+    SetLayerPrivate, SetLayerVisible, SetPaletteColor, SetPixel, SetSliceKey, SetTagDirection,
+    SetTagName, SetTagRange, SetTilePixel, ShapeKind, ShapeMode, ShapeStyle, TextAlign, TextStyle,
     TransformCanvas, TransformCel, Wrap,
 };
 

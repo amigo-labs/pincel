@@ -124,6 +124,7 @@ pub fn read_aseprite(bytes: &[u8]) -> Result<AsepriteReadOutput, CodecError> {
             .palette(palette);
     for (index, mut layer) in layers.into_iter().enumerate() {
         layer.user_data = user_data.layers.get(index).cloned().flatten();
+        layer.take_private_marker();
         sprite_builder = sprite_builder.add_layer(layer);
     }
     for frame in frames {
@@ -199,6 +200,7 @@ fn map_layer(
         // Every bit but visible / editable is kept verbatim (spec §7.1).
         extra_flags: layer.flags.bits()
             & !(LayerFlags::VISIBLE.bits() | LayerFlags::EDITABLE.bits()),
+        private: false,
         user_data: None,
     })
 }
