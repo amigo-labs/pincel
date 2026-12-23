@@ -34,7 +34,7 @@ A **private** layer is one the user marked private, or one inside a private grou
 ## Acceptance criteria
 
 - [ ] AC-01 (event): When the user switches "Private" on or off for the active layer or group in the Layers panel of either mode, then the mark changes as one undo step and every private layer's row shows a private icon.
-- [ ] AC-02 (state): While a layer is inside a private group, it is private; its own switch shows on and is disabled.
+- [ ] AC-02 (state): While a layer is inside a private group, it is private; its own switch shows on and is disabled, whether or not the layer was marked itself.
 - [ ] AC-03 (event): When a document with private layers is saved as `.ora` or `.aseprite` and opened again, or is recovered from an autosave, then the same layers are private; a layer's user-data note in the `.aseprite` file is unchanged after reopening.
 - [ ] AC-04 (event): When the user duplicates a private layer, or merges or flattens layers of which one is private, then the resulting layer is private; one Undo restores the marks from before.
 - [ ] AC-05 (state): While a document has private layers, every agent tool that returns or exports the composed image (`doc.preview`, `doc.read_pixels`, `export.*`) leaves them out, whatever their visibility, and its result says how many layers were left out as `private_layers_omitted`.
@@ -47,6 +47,8 @@ A **private** layer is one the user marked private, or one inside a private grou
 - [ ] AC-12 (error): If an agent calls `gen.image` while the active layer is private, then the call fails as in AC-06 and nothing is sent to the image generation server.
 - [ ] AC-13 (error): If an agent reads or paints a tile of a tileset that a private tilemap layer uses, then the call fails as in AC-06.
 - [ ] AC-14 (always): Every agent tool has an explicit rule for private layers; a tool without one is refused on a document with a private layer.
+- [ ] AC-15 (error): If an agent calls `frame.remove` for a frame on which a private layer has content, or `palette.set_entry` in an indexed document with a private layer, then the call fails with an error naming the private layer as the reason, and the document is unchanged.
+- [ ] AC-16 (always): An `.ora` file with a private layer declares the XML namespace of the mark, so other readers accept the file.
 
 ## Technical notes
 
@@ -94,6 +96,8 @@ A **private** layer is one the user marked private, or one inside a private grou
 | AC-12 | `ui/e2e/private-layers.spec.ts` "AC-12 pixel / image: …"; `pincel-wasm` `generation_reads_private_covers_the_active_layer_and_its_group` | built  | 488a9bc |
 | AC-13 | `crates/pincel-agent/src/tests/private.rs` `tiles_of_a_private_tilemap_layer_stay_private` | built  | e45f66f |
 | AC-14 | `crates/pincel-agent/src/tests/private.rs` `every_tool_has_a_rule_for_private_layers` | built  | e45f66f |
+| AC-15 | `crates/pincel-agent/src/tests/private.rs` `removing_a_frame_with_private_content_is_refused`, `recoloring_an_indexed_document_with_a_private_layer_is_refused` | built  | 39142ae |
+| AC-16 | `pincel-image-core` `private_marks_of_layers_and_groups_round_trip` | built  | 7ef8591 |
 
 ## Decisions
 
@@ -102,3 +106,4 @@ A **private** layer is one the user marked private, or one inside a private grou
 - 2026-12-23: The switch shows only in the desktop app (and for a layer already marked), because agents reach documents only there.
 - 2026-12-23: `gen.image` also fails when the active group merely contains a private layer, because its input is the group's composite; the check runs right before the pixels are read.
 - 2026-12-23: The autosave snapshot writes the mark only when it is set, so documents without private layers keep their exact bytes.
+- 2026-12-23: Review of the pull request: AC-15 and AC-16 added, AC-02 made explicit for a layer marked before its group. Other palette tools need no rule, because the core already refuses them in indexed documents. Whole-canvas edits (AC-11) stay allowed: they treat every layer alike and one Undo restores them.
