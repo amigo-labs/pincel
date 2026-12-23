@@ -125,6 +125,11 @@ export interface LayerInfo {
   depth: number;
   /** Whether a group the layer sits in is locked. */
   locked_by_parent: boolean;
+  /** Marked private: agents never see it
+   *  (docs/specs/agent-private-layers.md). */
+  private: boolean;
+  /** Whether a group the layer sits in is private. */
+  private_by_parent: boolean;
   /** The generation that produced the layer, if any
    *  (comfyui-generation-info AC-02). */
   generation?: LayerGenerationInfo;
@@ -394,6 +399,7 @@ export type LayerCommand =
   | { type: 'set_layer_blend_mode'; index: number; mode: BlendMode }
   | { type: 'set_layer_visible'; index: number; visible: boolean }
   | { type: 'set_layer_locked'; index: number; locked: boolean }
+  | { type: 'set_layer_private'; index: number; private: boolean }
   | { type: 'move_layer'; from: number; to: number }
   | { type: 'merge_down'; index: number }
   | { type: 'merge_visible' }

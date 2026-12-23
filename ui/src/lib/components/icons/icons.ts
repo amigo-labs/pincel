@@ -19,6 +19,7 @@ const ELLIPSE = 'M4 12a8 7 0 1 0 16 0a8 7 0 1 0-16 0z';
 const LENS = 'M3.5 10.5a7 7 0 1 0 14 0a7 7 0 1 0-14 0z';
 const LENS_HANDLE = 'M15.5 15.5l5 5';
 const EYE = 'M2.5 12C4.5 8 8 5.5 12 5.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12z';
+const MASK = 'M3 7.5c3 1 6 1 9 0 3 1 6 1 9 0v3.5c0 4-2.5 6.5-5 6.5-1.8 0-2.6-1.8-4-1.8s-2.2 1.8-4 1.8c-2.5 0-5-2.5-5-6.5z';
 const LOCK_BODY = 'M5 11h14v9.5H5z';
 const STAMP_BASE = 'M5 12h14a1 1 0 0 1 1 1v3H4v-3a1 1 0 0 1 1-1z';
 const LAYER_TOP = 'M12 3.5l9 4.5-9 4.5-9-4.5z';
@@ -216,6 +217,12 @@ export const ICONS = {
   eye: [{ d: EYE }, { d: 'M9.25 12a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0-5.5 0z', fill: true }],
   'eye-off': [{ d: EYE, tone: true }, { d: EYE }, { d: 'M4 4l16 16' }],
   lock: [{ d: LOCK_BODY, tone: true }, { d: LOCK_BODY }, { d: 'M8 11V7.5a4 4 0 0 1 8 0V11' }],
+  // A mask: the layer agents never see.
+  private: [
+    { d: MASK, tone: true },
+    { d: MASK },
+    { d: 'M6.5 11.5c1.2-1 2.8-1 4 0M13.5 11.5c1.2-1 2.8-1 4 0' },
+  ],
   unlock: [{ d: LOCK_BODY }, { d: 'M8 11V7.5a4 4 0 0 1 7.7-1.5' }],
   trash: [
     { d: 'M6 7h12l-.9 13H6.9z', tone: true },

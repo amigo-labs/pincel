@@ -1165,6 +1165,19 @@
         });
       }
     }}
+    onTogglePrivate={(layerId, isPrivate) => {
+      if (!ed.doc) return;
+      try {
+        ed.doc.setLayerPrivate(layerId, isPrivate);
+        syncMeta();
+        ed.docRev += 1;
+      } catch (err) {
+        ed.status = t('status.failed', {
+          action: t('act.layerPrivate'),
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }}
     onReorder={(layerId, targetId) => {
       if (!ed.doc) return;
       try {

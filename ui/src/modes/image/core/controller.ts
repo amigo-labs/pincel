@@ -259,6 +259,12 @@ export function setLayerLocked(index: number, locked: boolean): void {
   applyLayer({ type: 'set_layer_locked', index, locked });
 }
 
+/** Keeps the layer at `index` from agents, or no longer
+ *  (docs/specs/agent-private-layers.md). */
+export function setLayerPrivate(index: number, isPrivate: boolean): void {
+  applyLayer({ type: 'set_layer_private', index, private: isPrivate });
+}
+
 /** Merges the layer at `index` onto the layer below it. */
 export function mergeDown(index: number): void {
   applyLayer({ type: 'merge_down', index });

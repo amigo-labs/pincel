@@ -43,6 +43,7 @@ export function pixelTarget(tab: PixelTab): GenTarget {
       doc === null ? new Uint8Array() : doc.generationInput(box.x, box.y, box.w, box.h, width, height),
     maskPng: (mask, box, width, height) => generationMaskPng(mask, box.w, box.h, width, height),
     blocked: () => (doc === null || doc.canHoldGenerated ? null : 'noVisibleColor'),
+    readsPrivate: () => doc?.generationReadsPrivate ?? false,
     // The strip shows each variant as Apply would write it (AC-02).
     thumbnail: (variant, box, mask) => (doc === null ? variant : doc.generationPreview(variant, area(box), mask)),
     apply: (variant, box, mask, name, g) => {

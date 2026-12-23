@@ -106,6 +106,9 @@ export interface GenTarget {
   maskPng(mask: Uint8Array, box: Box, width: number, height: number): Uint8Array;
   /** Why nothing can be generated in this document, or `null`. */
   blocked(): GenBlock | null;
+  /** Whether `input` would show a layer the user keeps from agents
+   *  (docs/specs/agent-private-layers.md AC-12). */
+  readsPrivate(): boolean;
   /** The strip's image of a finished variant, as PNG. */
   thumbnail(variant: Uint8Array, box: Box, mask: Uint8Array): Uint8Array;
   /** Adds the variant over `box`, limited to `mask`, as a new layer named

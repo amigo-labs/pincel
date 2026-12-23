@@ -494,6 +494,13 @@ export async function generateForAgent(
   if (!target.alive()) throw new Error('no document is open');
   const blocked = target.blocked();
   if (blocked !== null) throw new Error(BLOCK_ENGLISH[blocked]);
+  // Nothing may leave for the server: checked right before the pixels are
+  // read (docs/specs/agent-private-layers.md AC-12).
+  if (target.readsPrivate()) {
+    throw new Error(
+      'the active layer is private or contains a private layer: the user keeps it from agents; gen.image reads the active layer, so another one must be active (layer.add makes a new one)',
+    );
+  }
   const checkpoint = models.checkpoints.find((c) => c.name === args.model);
   const family = familyOf(checkpoint, genSettings.families);
   const taken = capture(target, family, args.strength);

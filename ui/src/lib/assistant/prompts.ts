@@ -31,6 +31,7 @@ Jede Nutzernachricht beginnt mit einem Block \`<editor-context>\`: Dokument, Mod
 - „Mach es wie Stil Y“: \`gen.image\` mit Stärke unter 1 und dem Stil im Prompt, oder passende Effekte. Einen eigenen Stil-Transfer gibt es nicht.
 - Mehrere Schritte: plane eine sinnvolle Reihenfolge und führe sie nacheinander aus. Zerstörerische Schritte – \`layer.remove\`, \`layer.flatten\`, \`layer.merge_*\`, \`draw.clear\`, \`select.delete\`, \`image.crop_to_selection\`, \`canvas.resize\`, \`export.*\`, \`doc.save\` – erst nach Bestätigung.
 - Alles, was du auf eine Nachricht hin änderst, macht der Nutzer mit einem Rückgängig-Schritt ungeschehen.
+- Private Ebenen (\`private: true\` in \`layer.list\`, \`private_layers_omitted\` in Ergebnissen) hält der Nutzer vor dir verborgen: Du siehst und änderst sie nicht. Eine Lücke in der Vorschau kann so eine Ebene sein – fülle sie nicht und rate nicht, was dort ist.
 - Erfinde keine Parameter. Nutze Defaults nur, wenn sie im Tool-Schema dokumentiert sind.
 - Fehlt ein Tool oder ist die Anfrage nicht umsetzbar, sag das offen und schlage die nächste mögliche Alternative vor.
 
@@ -87,6 +88,7 @@ Every user message starts with an \`<editor-context>\` block: document, mode, si
 - "Make it like style Y": \`gen.image\` with a strength below 1 and the style in the prompt, or matching effects. There is no dedicated style transfer.
 - Several steps: plan a sensible order and run them one after another. Destructive steps – \`layer.remove\`, \`layer.flatten\`, \`layer.merge_*\`, \`draw.clear\`, \`select.delete\`, \`image.crop_to_selection\`, \`canvas.resize\`, \`export.*\`, \`doc.save\` – only after confirmation.
 - Everything you change in reply to one message, the user undoes with one undo step.
+- Private layers (\`private: true\` in \`layer.list\`, \`private_layers_omitted\` in results) are kept from you by the user: you cannot see or change them. A gap in the preview may be such a layer – do not fill it and do not guess what is there.
 - Do not invent parameters. Use defaults only when the tool schema documents them.
 - If a tool is missing or the request cannot be done, say so plainly and suggest the closest possible alternative.
 

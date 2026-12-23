@@ -12,6 +12,7 @@
   import IconButton from '../layout/IconButton.svelte';
   import Panel from '../layout/Panel.svelte';
   import { percent, t } from '../../i18n/index.svelte';
+  import { isTauri } from '../../platform';
   import GenerationSection from './GenerationSection.svelte';
   import LayerThumbnail from './LayerThumbnail.svelte';
   import type { BlendOption, DropPlace, LayerGeneration, LayerRow, Thumb } from './layers';
@@ -30,6 +31,7 @@
     onSelect: (row: LayerRow) => void;
     onToggleVisible: (row: LayerRow) => void;
     onToggleLocked: (row: LayerRow) => void;
+    onTogglePrivate: (row: LayerRow) => void;
     onRename: (row: LayerRow, name: string) => void;
     /** Move `row` to `target`'s slot. */
     onReorder: (row: LayerRow, target: LayerRow) => void;
@@ -63,6 +65,7 @@
     onSelect,
     onToggleVisible,
     onToggleLocked,
+    onTogglePrivate,
     onRename,
     onReorder,
     onMove,
@@ -77,6 +80,11 @@
     onFlatten,
     onUseGeneration,
   }: Props = $props();
+
+  // Agents reach documents in the desktop app only; elsewhere the switch
+  // shows for a layer that already carries the mark, so it can be cleared.
+  const agents = isTauri();
+  const isPrivate = (row: LayerRow): boolean => row.private || row.privateByParent === true;
 
   const active = $derived(rows.find((r) => r.key === activeKey) ?? null);
 
@@ -328,6 +336,11 @@
                 ondblclick={() => startRename(row)}
               >
                 <span class="truncate text-xs" class:text-pc-faint={!row.visible}>{row.name}</span>
+                {#if isPrivate(row)}
+                  <span class="shrink-0 text-pc-accent" role="img" aria-label={t('layers.privateHint')}>
+                    <Icon name="private" size={14} />
+                  </span>
+                {/if}
                 {#if row.badge}
                   <span class="shrink-0 text-(length:--pc-text-tiny) text-pc-faint uppercase">{row.badge}</span>
                 {/if}
@@ -382,6 +395,21 @@
           {/each}
         </select>
       </label>
+      {#if agents || isPrivate(active)}
+        <label class="am-check" title={t(active.privateByParent ? 'layers.privateByGroup' : 'layers.privateHint')}>
+          <input
+            type="checkbox"
+            checked={isPrivate(active)}
+            disabled={active.privateByParent}
+            onchange={(e) => {
+              onTogglePrivate(active);
+              // The document decides what the box shows.
+              e.currentTarget.checked = isPrivate(active);
+            }}
+          />
+          <span>{t('layers.private')}</span>
+        </label>
+      {/if}
       {#if active.generation}
         {#key active.key}
           <GenerationSection generation={active.generation} onUse={onUseGeneration} />

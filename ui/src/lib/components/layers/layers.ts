@@ -15,6 +15,11 @@ export interface LayerRow {
   locked: boolean;
   /** Locked through a parent group (shown dimmed, toggle disabled). */
   lockedByParent?: boolean;
+  /** The layer's own private mark: agents never see it
+   *  (docs/specs/agent-private-layers.md). */
+  private: boolean;
+  /** Private through a parent group (switch on and disabled). */
+  privateByParent?: boolean;
   /** `0..=1`. */
   opacity: number;
   /** Blend mode id, one of the panel's `blendModes`. */
