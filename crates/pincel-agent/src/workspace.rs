@@ -433,7 +433,7 @@ impl Workspace {
         self.docs.iter().find(|(d, _)| d == id).map(|(_, e)| e)
     }
 
-    fn entry_mut(&mut self, id: &str) -> Option<&mut Entry> {
+    pub(crate) fn entry_mut(&mut self, id: &str) -> Option<&mut Entry> {
         self.docs.iter_mut().find(|(d, _)| d == id).map(|(_, e)| e)
     }
 

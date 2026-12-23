@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use super::layer_ops::{check_placement, place_core};
 use super::{int, tool_schema};
 use crate::args::{Args, parse_hex, placement, placement_props};
+use crate::private::PRIVATE_NAME;
 use crate::workspace::Doc;
 use crate::{AgentError, Ctx, Tool, ToolOutput};
 
@@ -50,7 +51,7 @@ pub(super) fn layers_json(sprite: &Sprite) -> Value {
             json!({
                 "id": l.id.0,
                 "index": i,
-                "name": l.name,
+                "name": if sprite.layer_private(l.id) { PRIVATE_NAME } else { l.name.as_str() },
                 "kind": kind_name(&l.kind),
                 "tileset": tileset_of(&l.kind),
                 "parent": l.parent.map(|p| p.0),
@@ -58,6 +59,7 @@ pub(super) fn layers_json(sprite: &Sprite) -> Value {
                 "opacity": l.opacity,
                 "blend": l.blend_mode.name(),
                 "locked": !l.editable,
+                "private": sprite.layer_private(l.id),
             })
         })
         .collect();
@@ -150,7 +152,7 @@ fn layer_props() -> Value {
 
 pub(super) const LAYER_LIST: Tool = Tool {
     name: "layer.list",
-    description: "List the layers bottom to top with id, name, kind (image / group / tilemap), parent group, visibility, opacity, blend mode and lock state.",
+    description: "List the layers bottom to top with id, name, kind (image / group / tilemap), parent group, visibility, opacity, blend mode, lock state and whether it is private (the user keeps it from agents: it is left out of every preview and export, and calls that name it fail).",
     schema: || tool_schema(json!({}), &[]),
     run: |ctx, args| {
         if ctx.ws.is_image(args)? {
