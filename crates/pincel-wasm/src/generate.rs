@@ -73,6 +73,33 @@ impl Document {
         }
     }
 
+    /// `true` while [`Document::generation_input`] would show a private
+    /// layer: the layer it reads, or for a group one inside it, is private
+    /// (docs/specs/agent-private-layers.md AC-12).
+    #[wasm_bindgen(getter, js_name = generationReadsPrivate)]
+    pub fn generation_reads_private(&self) -> bool {
+        let Ok(source) = self.copy_layer() else {
+            return false;
+        };
+        let inside = |mut id: LayerId| {
+            // Bounded by the layer count so a parent cycle cannot hang.
+            for _ in 0..=self.sprite.layers.len() {
+                if id == source {
+                    return true;
+                }
+                match self.sprite.layer(id).and_then(|l| l.parent) {
+                    Some(parent) => id = parent,
+                    None => return false,
+                }
+            }
+            false
+        };
+        self.sprite
+            .layers
+            .iter()
+            .any(|l| self.sprite.layer_private(l.id) && inside(l.id))
+    }
+
     /// `false` while an indexed sprite's palette has no entry besides the
     /// transparent one: nothing generated could show (AC-10).
     #[wasm_bindgen(getter, js_name = canHoldGenerated)]
@@ -327,6 +354,22 @@ mod tests {
                 .expect("input")
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn generation_reads_private_covers_the_active_layer_and_its_group() {
+        let mut doc = Document::new(2, 1).expect("doc");
+        let group = doc.add_group("G").expect("group");
+        let child = doc.add_layer("face").expect("layer");
+        doc.move_layer_to(child, group, "into").expect("move");
+        doc.set_active_layer(child);
+        assert!(!doc.generation_reads_private());
+        doc.set_layer_private(child, true).expect("mark");
+        assert!(doc.generation_reads_private());
+        doc.set_active_layer(group);
+        assert!(doc.generation_reads_private());
+        doc.set_active_layer(0);
+        assert!(!doc.generation_reads_private());
     }
 
     #[test]

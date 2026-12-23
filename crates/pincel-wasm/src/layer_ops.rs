@@ -8,7 +8,7 @@
 use pincel_core::{
     AddLayer, BlendMode, ComposeRequest, DuplicateLayer, FlattenImage, FrameIndex, Layer,
     LayerFilter, LayerId, LayerPlacement, MergeDown, MoveLayerTo, ReorderLayer, SetLayerBlendMode,
-    SetLayerEditable, SetLayerOpacity, compose,
+    SetLayerEditable, SetLayerOpacity, SetLayerPrivate, compose,
 };
 use wasm_bindgen::prelude::*;
 
@@ -68,6 +68,36 @@ impl Document {
         self.bus
             .execute(cmd.into(), &mut self.sprite, &mut self.cels)
             .map_err(|e| format!("failed to lock layer: {e}"))?;
+        self.bus.seal();
+        Ok(())
+    }
+
+    /// `true` when the named layer carries the private mark itself
+    /// (docs/specs/agent-private-layers.md).
+    #[wasm_bindgen(js_name = layerMarkedPrivate)]
+    pub fn layer_marked_private(&self, layer_id: u32) -> bool {
+        self.sprite
+            .layer(LayerId::new(layer_id))
+            .is_some_and(|l| l.private)
+    }
+
+    /// `true` when agents must never see the named layer: it or a group it
+    /// is nested in is marked private.
+    #[wasm_bindgen(js_name = layerPrivate)]
+    pub fn layer_private(&self, layer_id: u32) -> bool {
+        self.sprite.layer_private(LayerId::new(layer_id))
+    }
+
+    /// Mark the named layer private or not, routed through the undo bus.
+    /// Nothing repaints, so no event is emitted. Errors when the layer is
+    /// unknown.
+    #[wasm_bindgen(js_name = setLayerPrivate)]
+    pub fn set_layer_private(&mut self, layer_id: u32, private: bool) -> Result<(), String> {
+        let cmd = SetLayerPrivate::new(LayerId::new(layer_id), private);
+        self.bus.seal();
+        self.bus
+            .execute(cmd.into(), &mut self.sprite, &mut self.cels)
+            .map_err(|e| format!("failed to mark layer private: {e}"))?;
         self.bus.seal();
         Ok(())
     }
@@ -539,5 +569,16 @@ mod tests {
         assert_eq!(doc.pick_color(0, 0, 0).expect("pick"), 0x00FF00FF);
         assert!(doc.undo());
         assert_eq!(doc.layer_count(), 2);
+    }
+
+    #[test]
+    fn set_layer_private_is_one_undo_step() {
+        let mut doc = Document::new(4, 4).expect("doc");
+        doc.set_layer_private(0, true).expect("mark");
+        assert!(doc.layer_marked_private(0) && doc.layer_private(0));
+        assert_eq!(doc.undo_depth(), 1);
+        assert!(doc.undo());
+        assert!(!doc.layer_private(0));
+        assert!(doc.set_layer_private(99, true).is_err());
     }
 }
