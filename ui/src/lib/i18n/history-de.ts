@@ -55,6 +55,7 @@ export const historyDe: Record<keyof typeof historyEn, string> = {
   'history.rename_layer': 'Ebene umbenennen',
   'history.layer_visibility': 'Ebenensichtbarkeit',
   'history.layer_lock': 'Ebenensperre',
+  'history.layer_private': 'Private Ebene',
   'history.layer_opacity': 'Ebenendeckkraft',
   'history.layer_blend_mode': 'Ebenen-Mischmodus',
   'history.layer_properties': 'Ebeneneigenschaften',

@@ -56,6 +56,7 @@ export const historyEn = {
   'history.rename_layer': 'Rename Layer',
   'history.layer_visibility': 'Layer Visibility',
   'history.layer_lock': 'Layer Lock',
+  'history.layer_private': 'Layer Privacy',
   'history.layer_opacity': 'Layer Opacity',
   'history.layer_blend_mode': 'Layer Blend Mode',
   'history.layer_properties': 'Layer Properties',

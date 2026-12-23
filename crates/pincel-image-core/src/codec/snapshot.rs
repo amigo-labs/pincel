@@ -44,6 +44,7 @@ pub fn snapshot_header(doc: &Document) -> Vec<u8> {
             blend_mode: l.blend_mode,
             visible: l.visible,
             locked: l.locked,
+            private: l.private,
             generation: l.generation.clone(),
         })
         .collect();

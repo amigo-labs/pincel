@@ -56,6 +56,7 @@ export const historyFr: Record<keyof typeof historyEn, string> = {
   'history.rename_layer': 'Renommer le calque',
   'history.layer_visibility': 'Visibilité du calque',
   'history.layer_lock': 'Verrouillage du calque',
+  'history.layer_private': 'Calque privé',
   'history.layer_opacity': 'Opacité du calque',
   'history.layer_blend_mode': 'Mode de fusion du calque',
   'history.layer_properties': 'Propriétés du calque',

@@ -55,6 +55,7 @@ export const historyJa: Record<keyof typeof historyEn, string> = {
   'history.rename_layer': 'レイヤー名を変更',
   'history.layer_visibility': 'レイヤーの表示',
   'history.layer_lock': 'レイヤーのロック',
+  'history.layer_private': 'レイヤーの非公開',
   'history.layer_opacity': 'レイヤーの不透明度',
   'history.layer_blend_mode': 'レイヤーの描画モード',
   'history.layer_properties': 'レイヤープロパティ',

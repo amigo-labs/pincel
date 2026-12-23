@@ -245,6 +245,53 @@ impl Command for SetLayerLocked {
     }
 }
 
+/// Marks the layer at `index` private or not
+/// (docs/specs/agent-private-layers.md).
+pub struct SetLayerPrivate {
+    index: usize,
+    private: bool,
+    prev: Option<bool>,
+}
+
+impl SetLayerPrivate {
+    /// Sets the private mark of the layer at `index`.
+    pub fn new(index: usize, private: bool) -> Self {
+        Self {
+            index,
+            private,
+            prev: None,
+        }
+    }
+}
+
+impl Command for SetLayerPrivate {
+    fn apply(&mut self, doc: &mut Document) -> Result<(), DocumentError> {
+        let layer = layer_mut(doc, self.index)?;
+        self.prev = Some(layer.private);
+        layer.private = self.private;
+        Ok(())
+    }
+
+    fn revert(&mut self, doc: &mut Document) -> Result<(), DocumentError> {
+        let prev = self.prev.take().ok_or(DocumentError::RegionOutOfBounds)?;
+        layer_mut(doc, self.index)?.private = prev;
+        Ok(())
+    }
+
+    fn kind(&self) -> HistoryKind {
+        HistoryKind::LayerPrivate
+    }
+
+    /// The private mark is not part of the composite.
+    fn damage(&self) -> Damage {
+        Damage::None
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -360,5 +407,24 @@ mod tests {
     fn property_command_rejects_bad_index() {
         let mut doc = Document::new(4, 4).unwrap();
         assert!(RenameLayer::new(5, "x").apply(&mut doc).is_err());
+    }
+
+    #[test]
+    fn set_layer_private_marks_the_layer_and_its_subtree_and_reverts() {
+        use crate::document::tree::tests::tree_doc;
+        let mut doc = tree_doc(&[
+            ("bg", None, false),
+            ("G", None, true),
+            ("a", Some("G"), false),
+        ]);
+        let mut cmd = SetLayerPrivate::new(1, true);
+        cmd.apply(&mut doc).expect("apply");
+        assert!(!doc.effectively_private(0));
+        assert!(doc.effectively_private(1) && !doc.private_by_parent(1));
+        assert!(doc.effectively_private(2) && doc.private_by_parent(2));
+        assert!(!doc.layers()[2].private);
+        cmd.revert(&mut doc).expect("revert");
+        assert!((0..3).all(|i| !doc.effectively_private(i)));
+        assert!(!doc.effectively_private(9));
     }
 }

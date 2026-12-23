@@ -128,6 +128,8 @@ history_kinds! {
     LayerVisibility => "layer_visibility",
     /// Lock / unlock a layer.
     LayerLock => "layer_lock",
+    /// Mark / unmark a layer private.
+    LayerPrivate => "layer_private",
     /// Layer opacity.
     LayerOpacity => "layer_opacity",
     /// Layer blend mode.

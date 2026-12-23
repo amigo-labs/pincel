@@ -127,6 +127,19 @@ impl Document {
         self.layers.get(index).is_some_and(|l| l.locked) || self.locked_by_parent(index)
     }
 
+    /// Whether any group the layer at `index` sits in (at any level) is
+    /// marked private; the layer's own mark is not considered.
+    pub fn private_by_parent(&self, index: usize) -> bool {
+        self.ancestors(index).any(|i| self.layers[i].private)
+    }
+
+    /// Whether the layer at `index` is private: marked itself or inside a
+    /// marked group (docs/specs/agent-private-layers.md). `false` for an
+    /// out-of-range index.
+    pub fn effectively_private(&self, index: usize) -> bool {
+        self.layers.get(index).is_some_and(|l| l.private) || self.private_by_parent(index)
+    }
+
     /// Indices of the groups the layer at `index` sits in, innermost first.
     fn ancestors(&self, index: usize) -> impl Iterator<Item = usize> + '_ {
         std::iter::successors(self.parent_index(index), move |&i| self.parent_index(i))

@@ -42,6 +42,10 @@ pub struct Layer {
     pub visible: bool,
     /// Whether pixel edits are blocked.
     pub locked: bool,
+    /// Marked private by the user: agents never see or change the layer
+    /// (docs/specs/agent-private-layers.md).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub private: bool,
     /// The generation that produced this layer, when it was made from a
     /// generated variant (docs/specs/comfyui-generation-info.md).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -66,6 +70,7 @@ impl Layer {
             blend_mode: BlendMode::Normal,
             visible: true,
             locked: false,
+            private: false,
             generation: None,
         }
     }

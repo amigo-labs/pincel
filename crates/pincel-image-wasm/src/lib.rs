@@ -839,6 +839,11 @@ struct LayerInfo {
     depth: usize,
     /// Whether a group the layer sits in is locked.
     locked_by_parent: bool,
+    /// Marked private: agents never see it
+    /// (docs/specs/agent-private-layers.md).
+    private: bool,
+    /// Whether a group the layer sits in is private.
+    private_by_parent: bool,
     /// The generation that produced the layer, if any
     /// (docs/specs/comfyui-generation-info.md AC-02).
     generation: Option<GenerationView>,
@@ -890,6 +895,8 @@ fn layer_infos(doc: &Document) -> Vec<LayerInfo> {
             parent: doc.parent_index(i),
             depth: doc.depth(i),
             locked_by_parent: doc.locked_by_parent(i),
+            private: l.private,
+            private_by_parent: doc.private_by_parent(i),
             generation: l.generation.as_ref().map(GenerationView::from),
         })
         .collect()
@@ -992,6 +999,7 @@ fn layer_thumbnail_pixels(doc: &Document, layer_id: &str) -> Option<Vec<u8>> {
             blend_mode: l.blend_mode,
             visible: l.visible,
             locked: l.locked,
+            private: l.private,
             generation: None,
         })
         .collect();

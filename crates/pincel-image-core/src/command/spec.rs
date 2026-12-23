@@ -13,7 +13,7 @@ use super::{
     DuplicateLayer, FlattenImage, FlipCanvas, HistoryKind, LayerTransform, MergeDown, MergeGroup,
     MergeVisible, MoveLayer, MoveLayerTo, MoveSelection, RemoveLayer, RenameLayer, ResizeCanvas,
     RotateCanvas, RotateLayer90, ScaleImage, SetLayerBlendMode, SetLayerLocked, SetLayerOpacity,
-    SetLayerVisible, SetSelection, TransformLayer, auto_crop_rect,
+    SetLayerPrivate, SetLayerVisible, SetSelection, TransformLayer, auto_crop_rect,
 };
 use crate::document::{Document, LayerPlacement};
 use crate::error::DocumentError;
@@ -539,6 +539,8 @@ pub enum CommandSpec {
     SetLayerVisible { index: usize, visible: bool },
     /// Lock or unlock pixel edits on the layer at `index`.
     SetLayerLocked { index: usize, locked: bool },
+    /// Mark layer `index` private or not (docs/specs/agent-private-layers.md).
+    SetLayerPrivate { index: usize, private: bool },
     /// Merge the layer at `index` onto the layer below it.
     MergeDown { index: usize },
     /// Flatten all visible layers into one.
@@ -1396,6 +1398,9 @@ pub fn run_command(
         )),
         CommandSpec::SetLayerVisible { index, visible } => {
             bus.apply(Box::new(SetLayerVisible::new(index, visible)))
+        }
+        CommandSpec::SetLayerPrivate { index, private } => {
+            bus.apply(Box::new(SetLayerPrivate::new(index, private)))
         }
         CommandSpec::SetLayerLocked { index, locked } => {
             bus.apply(Box::new(SetLayerLocked::new(index, locked)))
