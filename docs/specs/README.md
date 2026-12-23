@@ -121,6 +121,7 @@ Owner request 2026-11-06: chat with an agent that edits the image (PixelAssist),
 | I10 | [comfyui-generation-info](comfyui-generation-info.md) | both | L | comfyui-generate, comfyui-generate-pixel | Generated layers keep prompt, model, seed; layers panel shows, copies, reuses them; `.ora` / `.aseprite` |
 | I11 | [comfyui-runpod](comfyui-runpod.md) | shell | L | comfyui-generate, comfyui-generate-pixel, ai-upscale, ai-upscale-refine | Owner 2026-12-01: RunPod Serverless as a fifth server choice for stronger models; Pincel creates volume, generation and downloader endpoint (after h3nry), publishes two images, key in the keychain, step progress, cost per generation |
 | I12 | [comfyui-runpod-models](comfyui-runpod-models.md) | shell | L | comfyui-runpod, comfyui-install | Downloader jobs fill the RunPod volume; catalog gains SDXL fine-tunes, Flux.1 dev, SD 3.5 Large, Qwen-Image and pixel-art LoRAs for Flux.1 dev and Qwen-Image, each with its strengths |
+| I13 | [agent-private-layers](agent-private-layers.md) | both | L | ai-chat-panel, mcp-live-desktop | Owner 2026-12-23: layers marked private stay out of everything an agent sees or changes |
 
 ### J — OCR
 
