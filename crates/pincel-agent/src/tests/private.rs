@@ -240,6 +240,21 @@ fn sampling_all_layers_ignores_the_private_layer() {
 }
 
 #[test]
+fn filling_by_all_layers_ignores_the_private_layer() {
+    let (mut s, _) = secret_doc(true);
+    let layer = s.ok("layer.add", json!({}))["layer"].clone();
+    let fill = json!({ "x": 0, "y": 0, "color": "#00FF00FF", "sample": "all_layers" });
+    s.ok("draw.fill", fill);
+    let region = json!({ "x": 2, "y": 2, "width": 4, "height": 4 });
+    let under = s.ok(
+        "doc.read_pixels",
+        json!({ "layer": layer, "region": region }),
+    );
+    // The face does not stop the fill, so its outline does not show in it.
+    assert!(!under.to_string().contains("#00000000"), "{under}");
+}
+
+#[test]
 fn layer_lists_hide_the_name_of_a_private_layer_and_of_a_private_groups_children() {
     for image in [true, false] {
         let (mut s, id) = secret_doc(image);
