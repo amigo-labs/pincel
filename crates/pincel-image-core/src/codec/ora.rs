@@ -166,9 +166,9 @@ pub fn to_ora_bytes(doc: &Document, compression: u8) -> Result<Vec<u8>, OraError
 
     let (w, h) = (doc.canvas.width(), doc.canvas.height());
     let layers = doc.layers();
-    // Declared only when used, so a file without generated layers stays
-    // byte for byte as before generation info existed.
-    let namespace = if layers.iter().any(|l| l.generation.is_some()) {
+    // Declared only when used, so a file without generated or private
+    // layers stays byte for byte as before those attributes existed.
+    let namespace = if layers.iter().any(|l| l.generation.is_some() || l.private) {
         format!(" xmlns:pincel=\"{GENERATION_NS}\"")
     } else {
         String::new()
@@ -1025,6 +1025,17 @@ mod tests {
         let marks = |d: &Document| d.layers.iter().map(|l| l.private).collect::<Vec<_>>();
         assert_eq!(marks(&back), [false, true, false, true]);
         assert!(back.effectively_private(2));
+        // The prefix is declared without any generated layer as well, or a
+        // namespace-aware reader rejects the file.
+        let declared = format!("xmlns:pincel=\"{GENERATION_NS}\"");
+        for only in [1, 3] {
+            let mut one = doc.clone();
+            for (i, l) in one.layers.iter_mut().enumerate() {
+                l.private = i == only;
+            }
+            let xml = stack_xml(&to_ora_bytes(&one, 1).expect("write"));
+            assert!(xml.contains(&declared), "{xml}");
+        }
         let snap = crate::codec::snapshot::to_snapshot_bytes(&doc);
         let back = crate::codec::snapshot::from_snapshot_bytes(&snap).expect("snapshot");
         assert_eq!(marks(&back), marks(&doc));
