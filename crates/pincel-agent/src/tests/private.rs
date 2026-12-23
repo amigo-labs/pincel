@@ -432,6 +432,10 @@ fn tiles_of_a_private_tilemap_layer_stay_private() {
         let e = s.err(tool, args);
         assert!(e.contains("private"), "{tool}: {e}");
     }
+    // A canvas transform refuses tilemap layers without naming this one.
+    let name = s.doc(&id).sprite.layers[1].name.clone();
+    let e = s.err("image.rotate", json!({ "angle": 90 }));
+    assert!(e.contains("tilemap layer") && !e.contains(&name), "{e}");
     for tool in ["tilemap.get", "tilemap.place"] {
         let e = s.err(tool, json!({ "layer": layer, "cells": [] }));
         assert!(

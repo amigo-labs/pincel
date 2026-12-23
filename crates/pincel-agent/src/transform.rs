@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use crate::args::Args;
 use crate::image::check_size;
 use crate::pixel::{frame_prop, layer_prop, tool_schema};
+use crate::private::PRIVATE_NAME;
 use crate::workspace::Doc;
 use crate::{AgentError, Ctx, Tool, ToolOutput};
 
@@ -97,9 +98,14 @@ fn refuse_tilemaps(doc: &Doc) -> Result<(), AgentError> {
         .iter()
         .find(|l| matches!(l.kind, LayerKind::Tilemap { .. }))
     {
+        let name = if doc.sprite.layer_private(l.id) {
+            PRIVATE_NAME
+        } else {
+            l.name.as_str()
+        };
         return Err(AgentError::tool(format!(
-            "the document has a tilemap layer ({} {:?}); tilemap layers cannot be transformed",
-            l.id.0, l.name
+            "the document has a tilemap layer ({} {name:?}); tilemap layers cannot be transformed",
+            l.id.0
         )));
     }
     Ok(())
