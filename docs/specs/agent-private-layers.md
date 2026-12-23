@@ -80,22 +80,25 @@ A **private** layer is one the user marked private, or one inside a private grou
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
+| AC-01 | `ui/e2e/private-layers.spec.ts` "AC-01 pixel / image: …"; `pincel-image-core` `set_layer_private_marks_the_layer_and_its_subtree_and_reverts`; `pincel-wasm` `set_layer_private_is_one_undo_step` | built  | 488a9bc |
+| AC-02 | `ui/e2e/private-layers.spec.ts` "AC-02 pixel / image: …"; `pincel-core` `apply_marks_a_group_with_its_children_and_revert_clears_it` | built  | 488a9bc |
+| AC-03 | `crates/pincel-core/tests/private_layers.rs` `private_marks_and_notes_round_trip_through_aseprite`; `pincel-image-core` `private_marks_of_layers_and_groups_round_trip` (`.ora` and autosave snapshot) | built  | 307b01e |
+| AC-04 | `crates/pincel-core/tests/private_layers.rs` `duplicate_merge_and_flatten_keep_the_mark_and_undo_restores_it`; `pincel-image-core` `merging_a_private_layer_makes_the_result_private_and_undo_restores_the_marks`, `merge_down_keeps_the_private_mark_of_either_layer` | built  | 307b01e |
+| AC-05 | `crates/pincel-agent/src/tests/private.rs` `composites_and_exports_leave_the_private_layer_out`; `ui/e2e/private-layers.spec.ts` "AC-05 AC-06 AC-08 …" | built  | e45f66f |
+| AC-06 | `crates/pincel-agent/src/tests/private.rs` `calls_on_the_private_layer_fail_and_change_nothing`; `ui/e2e/private-layers.spec.ts` "AC-05 AC-06 AC-08 …" | built  | e45f66f |
+| AC-07 | `crates/pincel-agent/src/tests/private.rs` `sampling_all_layers_ignores_the_private_layer`, `filling_by_all_layers_ignores_the_private_layer` | built  | e45f66f |
+| AC-08 | `crates/pincel-agent/src/tests/private.rs` `layer_lists_hide_the_name_of_a_private_layer_and_of_a_private_groups_children`; `ui/e2e/private-layers.spec.ts` "AC-05 AC-06 AC-08 …" (editor context) | built  | 488a9bc |
+| AC-09 | `crates/pincel-agent/src/tests/private.rs` `structure_edits_around_a_private_layer`, `calls_on_the_private_layer_fail_and_change_nothing`, `whole_document_tools_that_could_reveal_it_are_refused` | built  | e45f66f |
+| AC-10 | `crates/pincel-agent/src/tests/private.rs` `whole_document_tools_that_could_reveal_it_are_refused` | built  | e45f66f |
+| AC-11 | `crates/pincel-agent/src/tests/private.rs` `canvas_edits_and_edits_elsewhere_keep_the_private_layer_intact` | built  | e45f66f |
+| AC-12 | `ui/e2e/private-layers.spec.ts` "AC-12 pixel / image: …"; `pincel-wasm` `generation_reads_private_covers_the_active_layer_and_its_group` | built  | 488a9bc |
+| AC-13 | `crates/pincel-agent/src/tests/private.rs` `tiles_of_a_private_tilemap_layer_stay_private` | built  | e45f66f |
+| AC-14 | `crates/pincel-agent/src/tests/private.rs` `every_tool_has_a_rule_for_private_layers` | built  | e45f66f |
 
 ## Decisions
 
 - 2026-12-23: An explicit mark instead of protecting hidden layers, because users also hide layers they want the agent to work with, and a private layer should stay visible to the user (owner: "private or masked layers the agent may never see").
 - 2026-12-23: Clarification pass done by the author without a separate reader: the owner asked for spec and implementation in one go.
+- 2026-12-23: The switch shows only in the desktop app (and for a layer already marked), because agents reach documents only there.
+- 2026-12-23: `gen.image` also fails when the active group merely contains a private layer, because its input is the group's composite; the check runs right before the pixels are read.
+- 2026-12-23: The autosave snapshot writes the mark only when it is set, so documents without private layers keep their exact bytes.
