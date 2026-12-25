@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.23.0](https://github.com/amigo-labs/pincel/compare/v1.22.0...v1.23.0) (2026-12-25)
+
+
+### Features
+
+* **pincel-wasm:** expose the document's state id ([9a6ba4a](https://github.com/amigo-labs/pincel/commit/9a6ba4ace8f78f6dcf844031077e7f4f7afd6b0b))
+
+
+### Bug Fixes
+
+* **pincel-core:** give every document state an id of its own ([8bea2fc](https://github.com/amigo-labs/pincel/commit/8bea2fcc61a4669cd0b1dcf00c63799f80304a10))
+* **pincel-image-core:** give every document state an id of its own ([56ce303](https://github.com/amigo-labs/pincel/commit/56ce3039e40d7063051fcd53f4c2ea26d686fa5d))
+* **pincel-mcp:** replace files atomically ([762de0b](https://github.com/amigo-labs/pincel/commit/762de0b554715dd09d74bb6bcd1b522c2263c9c2))
+* **tauri:** save atomically and harden the MCP endpoint ([39929f0](https://github.com/amigo-labs/pincel/commit/39929f0c231b128f005fa3209db159ff022e565e))
+* **ui:** mark another edit after undoing past the save as unsaved ([4883577](https://github.com/amigo-labs/pincel/commit/4883577c0193f6bddd3773a539148e8d1153c97e))
+* **ui:** mark another edit after undoing past the save as unsaved; atomic saves; dependencies ([e986d7f](https://github.com/amigo-labs/pincel/commit/e986d7f6034609a28527697e55e0d8c4067413ba))
+
 ## [1.22.0](https://github.com/amigo-labs/pincel/compare/v1.21.1...v1.22.0) (2026-12-25)
 
 
