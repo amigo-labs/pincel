@@ -228,6 +228,21 @@ for (const mode of ['pixel', 'image'] as const) {
     await expectActive(page, NAME[mode]);
   });
 
+  test(`${mode}: another edit after undoing past the save is unsaved`, async ({ page }) => {
+    await dirtyDocument(page, mode);
+    await page.keyboard.press('Control+s');
+    await expect(marker(page, mode)).toHaveCount(0);
+    await page.keyboard.press('Control+z');
+    await expect(marker(page, mode)).toBeVisible();
+    // As many steps as when it was saved, but not the saved document.
+    const canvas = mode === 'pixel' ? pixelCanvas(page) : imageCanvas(page);
+    await drag(page, canvas, [0.5, 0.2], [0.5, 0.8]);
+    await page.waitForTimeout(200);
+    await expect(marker(page, mode)).toBeVisible();
+    await closeTab(page);
+    await expect(prompt(page)).toBeVisible();
+  });
+
   test(`${mode}: Save saves like File ▸ Save, then runs the action (AC-03)`, async ({ page }) => {
     await dirtyDocument(page, mode);
     await closeTab(page);

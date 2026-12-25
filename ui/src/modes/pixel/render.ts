@@ -48,6 +48,7 @@ export const MARCH_FRAMES_PER_STEP = 7;
 export function syncMeta() {
   if (!ed.doc) return;
   ed.undoDepth = ed.doc.undoDepth;
+  ed.stateId = ed.doc.stateId;
   ed.redoDepth = ed.doc.redoDepth;
   syncHistory();
   ed.canvasW = ed.doc.width;

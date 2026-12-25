@@ -904,6 +904,14 @@ impl Document {
         self.bus.seal();
     }
 
+    /// Identifies the document's content along its history: it moves with every change,
+    /// and undo / redo bring back the number of the state they restore. The document is
+    /// unsaved while it differs from the one at the last save.
+    #[wasm_bindgen(getter, js_name = stateId)]
+    pub fn state_id(&self) -> u32 {
+        self.bus.state_id()
+    }
+
     /// Number of commands available to undo.
     #[wasm_bindgen(getter, js_name = undoDepth)]
     pub fn undo_depth(&self) -> u32 {

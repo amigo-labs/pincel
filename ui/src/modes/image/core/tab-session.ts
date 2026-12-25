@@ -59,7 +59,7 @@ export function bindTabHooks(next: TabHooks): void {
 
 /** The tab has unsaved changes (the unsaved marker, app-shell AC-16). */
 export function isDirty(tab: ImageTab | null = tabs.active): boolean {
-  return tab !== null && tab.doc.handle !== null && tab.doc.undoDepth !== tab.doc.savedUndoDepth;
+  return tab !== null && tab.doc.handle !== null && tab.doc.stateId !== tab.doc.savedStateId;
 }
 
 /** The File ▸ Save / Save As of `tab` running now, or `null`. */
@@ -79,8 +79,8 @@ export function attachTab(tab: ImageTab, opts: { docId?: string; recovered?: boo
   const autosave = new AutosaveSession(
     {
       mode: 'image',
-      depth: () => (tab.doc.handle === null ? null : tab.doc.undoDepth),
-      savedDepth: () => tab.doc.savedUndoDepth,
+      state: () => (tab.doc.handle === null ? null : tab.doc.stateId),
+      savedState: () => tab.doc.savedStateId,
       busy: () => runningSave(tab) !== null,
       name: () => fileName(tab),
       format: () => fileFormat(tab),

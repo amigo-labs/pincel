@@ -47,9 +47,11 @@ export function docInit() {
     canRedo: false,
     /** Entries on the undo stack (mirrored from the core). */
     undoDepth: 0,
-    /** `undoDepth` at the last save / open: the document is dirty while
+    /** The core's id of the document state; undo and redo restore it. */
+    stateId: 0,
+    /** `stateId` at the last save / open: the document is dirty while
      *  the two differ. */
-    savedUndoDepth: 0,
+    savedStateId: 0,
     /** The undo history the History panel lists (history-panel AC-02). */
     history: EMPTY_HISTORY as HistorySnapshot,
     /** How the document began: names the start entry (history-panel AC-03). */

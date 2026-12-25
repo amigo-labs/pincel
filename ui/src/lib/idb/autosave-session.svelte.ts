@@ -8,7 +8,7 @@
 // editor starts in the same page do not ask again.
 //
 // Behaviour both modes share:
-// - A clean document (undo depth at the last save) is never written —
+// - A clean document (in the state last saved) is never written —
 //   unless the save lost part of it (`keep()`, a flattened image).
 // - A recovered document counts as unsaved, and its snapshot stays until
 //   the user saves — closing the browser tab right after recovering loses
@@ -38,10 +38,10 @@ export const AUTOSAVE_INTERVAL_MS = 30_000;
 /** What an editor tells the session about one of its documents. */
 export interface AutosaveHost {
   mode: EditorMode;
-  /** Undo depth of the document, or `null` while there is none. */
-  depth(): number | null;
-  /** Undo depth at the last save; equal to `depth()` means clean. */
-  savedDepth(): number;
+  /** Id of the document's state, or `null` while there is none. */
+  state(): number | null;
+  /** The state at the last save; equal to `state()` means clean. */
+  savedState(): number;
   /** A file operation on the document is running; skip this tick. */
   busy(): boolean;
   /** Display name stored with the snapshot. */
@@ -66,9 +66,9 @@ export class AutosaveSession {
   docId: string;
 
   readonly available = isIdbAvailable();
-  private lastWriteDepth = 0;
+  private lastWritten = 0;
   /** The file on disk lost part of the document (`keep()`): the snapshot
-   *  stays current even at the saved depth, until a full save. */
+   *  stays current even in the saved state, until a full save. */
   private retainAtSaved = false;
   private timer: ReturnType<typeof setInterval> | null = null;
   /** The snapshot write in flight, so `finish()` removes what it wrote. */
@@ -81,7 +81,7 @@ export class AutosaveSession {
     docId: string = crypto.randomUUID(),
   ) {
     this.docId = docId;
-    this.lastWriteDepth = host.depth() ?? 0;
+    this.lastWritten = host.state() ?? 0;
   }
 
   /** Arm the timer. */
@@ -110,43 +110,43 @@ export class AutosaveSession {
 
   /** Write a snapshot if the document changed since the last one. */
   async tick(): Promise<void> {
-    const depth = this.host.depth();
-    if (!this.available || this.timer === null || depth === null || this.host.busy()) return;
+    const state = this.host.state();
+    if (!this.available || this.timer === null || state === null || this.host.busy()) return;
     // One autosave at a time: a tick due while one is still encoding is
     // skipped, and the next tick saves the latest state
     // (performance-background-jobs AC-10).
     if (this.writing) return;
-    if (depth === this.lastWriteDepth) return;
-    if (depth === this.host.savedDepth() && !this.retainAtSaved) return;
-    await this.write(depth);
+    if (state === this.lastWritten) return;
+    if (state === this.host.savedState() && !this.retainAtSaved) return;
+    await this.write(state);
   }
 
   /** The document was saved to a file that lost part of it (a flattened
    *  image): snapshot it now and keep the snapshot current, so recovery
    *  still restores every layer (save-original-format AC-13). */
   async keep(): Promise<void> {
-    const depth = this.host.depth();
-    if (!this.available || depth === null) return;
+    const state = this.host.state();
+    if (!this.available || state === null) return;
     this.retainAtSaved = true;
-    await this.write(depth);
+    await this.write(state);
   }
 
   /** Encode the document and store it as the session's snapshot. */
-  private write(depth: number): Promise<void> {
-    const run = this.writeNow(depth).finally(() => {
+  private write(state: number): Promise<void> {
+    const run = this.writeNow(state).finally(() => {
       if (this.writing === run) this.writing = null;
     });
     this.writing = run;
     return run;
   }
 
-  private async writeNow(depth: number): Promise<void> {
+  private async writeNow(state: number): Promise<void> {
     try {
       const bytes = await this.host.encode();
       if (bytes === null) return;
       const format = this.host.format?.() ?? undefined;
       await writeSnapshot(this.docId, this.host.name(), bytes, this.host.mode, format);
-      this.lastWriteDepth = depth;
+      this.lastWritten = state;
     } catch (err) {
       console.error('autosave failed', err);
       this.host.report(message(err));
@@ -156,14 +156,15 @@ export class AutosaveSession {
   /** The document was opened from a file (or created): drop a stale
    *  snapshot for its identity — the file is newer. */
   async opened(): Promise<void> {
-    this.lastWriteDepth = this.host.depth() ?? 0;
+    this.lastWritten = this.host.state() ?? 0;
     this.retainAtSaved = false;
     await this.clear();
   }
 
   /** The document was saved: nothing left to recover. */
   async saved(): Promise<void> {
-    this.lastWriteDepth = this.host.depth() ?? 0;
+    // Not the state now: edits made while the file was written still need a snapshot.
+    this.lastWritten = this.host.savedState();
     this.retainAtSaved = false;
     await this.clear();
   }

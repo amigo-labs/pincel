@@ -914,6 +914,8 @@ struct DocumentInfo {
     /// Entries on the undo stack; lets the UI tell whether a gesture
     /// pushed one (e.g. to roll back a stroke a pinch interrupted).
     undo_depth: usize,
+    /// The history's `state_id`: unsaved while it differs from the one last saved.
+    state_id: u32,
     /// Whether a selection is currently active (`Some` mask in the document).
     has_selection: bool,
     /// Changes whenever the selection may have changed
@@ -934,6 +936,7 @@ fn document_info(bus: &CommandBus) -> DocumentInfo {
         can_undo: bus.history.can_undo(),
         can_redo: bus.history.can_redo(),
         undo_depth: bus.history.undo_depth(),
+        state_id: bus.history.state_id(),
         has_selection: bus.document.selection.is_some(),
         selection_generation: bus.selection_generation(),
         layers: layer_infos(&bus.document),
