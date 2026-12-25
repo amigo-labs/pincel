@@ -124,6 +124,13 @@ pub struct UndoStack {
     /// While a group is open: the undo depth at which it starts (see
     /// [`UndoStack::begin_group`]).
     group: Option<usize>,
+    /// [`UndoStack::state_id`] while the step at the same place in `undo` is the newest.
+    undo_states: Vec<u32>,
+    /// The same for `redo`.
+    redo_states: Vec<u32>,
+    /// [`UndoStack::state_id`] below the oldest undo step, and the last one given out.
+    base_state: u32,
+    last_state: u32,
 }
 
 impl UndoStack {
@@ -142,6 +149,10 @@ impl UndoStack {
             byte_cap: DEFAULT_UNDO_BYTE_CAP,
             dropped: false,
             group: None,
+            undo_states: Vec::new(),
+            redo_states: Vec::new(),
+            base_state: 0,
+            last_state: 0,
         }
     }
 
@@ -165,6 +176,19 @@ impl UndoStack {
             .chain(&self.redo)
             .map(|c| c.undo_bytes())
             .sum()
+    }
+
+    /// Identifies the document's content along the history: every change gives a number
+    /// never used before, undo and redo bring back the number of the state they restore.
+    /// A host compares it with the one at the last save to tell unsaved changes; the
+    /// undo depth cannot (undo then edit, or a full history, keep the depth).
+    pub fn state_id(&self) -> u32 {
+        self.undo_states.last().copied().unwrap_or(self.base_state)
+    }
+
+    fn new_state(&mut self) -> u32 {
+        self.last_state = self.last_state.wrapping_add(1);
+        self.last_state
     }
 
     /// Number of commands available to undo.
@@ -206,6 +230,9 @@ impl UndoStack {
 
     /// Clears all history.
     pub fn clear(&mut self) {
+        self.base_state = self.state_id();
+        self.undo_states.clear();
+        self.redo_states.clear();
         self.undo.clear();
         self.redo.clear();
         self.bytes = 0;
@@ -222,18 +249,24 @@ impl UndoStack {
         for dropped in self.redo.drain(..) {
             self.bytes -= dropped.undo_bytes();
         }
+        self.redo_states.clear();
+        let state = self.new_state();
         // A group's first step never merges into an older one.
         let group_start = self.group == Some(self.undo.len());
         if let Some(top) = self.undo.last_mut().filter(|_| !group_start) {
             let before = top.undo_bytes();
             if top.merge_with(cmd.as_ref()) {
                 self.bytes = self.bytes - before + top.undo_bytes();
+                if let Some(top) = self.undo_states.last_mut() {
+                    *top = state;
+                }
                 self.enforce_byte_cap();
                 return;
             }
         }
         self.bytes += cmd.undo_bytes();
         self.undo.push(cmd);
+        self.undo_states.push(state);
         if self.undo.len() > self.capacity {
             self.drop_oldest();
         }
@@ -259,9 +292,11 @@ impl UndoStack {
                 }
                 self.bytes += step.undo_bytes();
                 self.undo.insert(0, step);
+                self.undo_states.remove(0);
             }
             None => {
                 let dropped = self.undo.remove(0);
+                self.base_state = self.undo_states.remove(0);
                 self.bytes -= dropped.undo_bytes();
                 self.dropped = true;
             }
@@ -280,6 +315,7 @@ impl UndoStack {
     /// Takes the newest undo step off the stack, keeping the byte count.
     pub(crate) fn pop_undo(&mut self) -> Option<Box<dyn Command>> {
         let step = self.undo.pop()?;
+        self.undo_states.pop();
         self.bytes -= step.undo_bytes();
         self.clamp_group();
         Some(step)
@@ -316,6 +352,9 @@ impl UndoStack {
             return false;
         }
         // The byte count stays: the batch holds exactly what its steps held.
+        let state = self.state_id();
+        self.undo_states.truncate(start);
+        self.undo_states.push(state);
         let steps: Vec<Box<dyn Command>> = self.undo.drain(start..).collect();
         self.undo.push(Box::new(Batch::new(steps, kind)));
         true
@@ -327,10 +366,12 @@ impl UndoStack {
         for gone in self.undo.drain(keep.min(self.undo.len())..) {
             self.bytes -= gone.undo_bytes();
         }
+        self.undo_states.truncate(self.undo.len());
         self.clamp_group();
         for gone in self.redo.drain(..) {
             self.bytes -= gone.undo_bytes();
         }
+        self.redo_states.clear();
     }
 
     /// Reverts the most recent command, moving it to the redo stack.
@@ -338,6 +379,7 @@ impl UndoStack {
     /// Returns `Ok(false)` if there was nothing to undo.
     pub fn undo(&mut self, doc: &mut Document) -> Result<bool, DocumentError> {
         let popped = self.undo.pop();
+        let state = self.undo_states.pop();
         self.clamp_group();
         match popped {
             Some(mut cmd) => {
@@ -348,6 +390,7 @@ impl UndoStack {
                 reverted?;
                 self.bytes += cmd.undo_bytes();
                 self.redo.push(cmd);
+                self.redo_states.extend(state);
                 Ok(true)
             }
             None => Ok(false),
@@ -384,6 +427,11 @@ impl UndoStack {
         let Some(mut cmd) = from.pop() else {
             return Ok(false);
         };
+        let state = if back {
+            self.undo_states.pop()
+        } else {
+            self.redo_states.pop()
+        };
         self.clamp_group();
         let before = cmd.undo_bytes();
         let done = if back {
@@ -392,11 +440,12 @@ impl UndoStack {
             cmd.apply(doc)
         };
         self.bytes = self.bytes - before + cmd.undo_bytes();
-        let to = match (&done, back) {
-            (Err(_), true) | (Ok(()), false) => &mut self.undo,
-            (Err(_), false) | (Ok(()), true) => &mut self.redo,
+        let (to, states) = match (&done, back) {
+            (Err(_), true) | (Ok(()), false) => (&mut self.undo, &mut self.undo_states),
+            (Err(_), false) | (Ok(()), true) => (&mut self.redo, &mut self.redo_states),
         };
         to.push(cmd);
+        states.extend(state);
         done.map(|()| true)
     }
 
@@ -404,6 +453,7 @@ impl UndoStack {
     ///
     /// Returns `Ok(false)` if there was nothing to redo.
     pub fn redo(&mut self, doc: &mut Document) -> Result<bool, DocumentError> {
+        let state = self.redo_states.pop();
         match self.redo.pop() {
             Some(mut cmd) => {
                 let before = cmd.undo_bytes();
@@ -413,6 +463,7 @@ impl UndoStack {
                 applied?;
                 self.bytes += cmd.undo_bytes();
                 self.undo.push(cmd);
+                self.undo_states.extend(state);
                 Ok(true)
             }
             None => Ok(false),
@@ -590,6 +641,39 @@ mod tests {
 
         assert!(bus.undo().unwrap());
         assert_eq!(pixel(&bus.document, 0, 1, 1), Color::TRANSPARENT);
+    }
+
+    #[test]
+    fn state_id_tells_states_of_the_same_depth_apart() {
+        let mut bus = CommandBus::new(Document::new(8, 8).unwrap());
+        bus.history = UndoStack::with_capacity(10);
+        let rename = |bus: &mut CommandBus, name: &str| {
+            bus.apply(Box::new(RenameLayer::new(0, name))).unwrap();
+            bus.history.state_id()
+        };
+        let start = bus.history.state_id();
+        let saved = rename(&mut bus, "a");
+        assert!(bus.undo().unwrap());
+        assert_eq!(bus.history.state_id(), start);
+        // Undo, then another edit: the saved depth, another document.
+        assert_ne!(rename(&mut bus, "b"), saved);
+        // A full history keeps its depth on every edit.
+        let ids: Vec<u32> = (0..12).map(|i| rename(&mut bus, &i.to_string())).collect();
+        assert_eq!(bus.history.undo_depth(), 10);
+        assert_ne!(ids[10], ids[11]);
+        // Undo, redo and jumps bring the ids back, down to the oldest state left.
+        assert_eq!(bus.jump(-10).unwrap(), 10);
+        assert_eq!(bus.history.state_id(), ids[1]);
+        assert!(bus.redo().unwrap());
+        assert_eq!(bus.history.state_id(), ids[2]);
+        assert_eq!(bus.jump(9).unwrap(), 9);
+        assert_eq!(bus.history.state_id(), ids[11]);
+        // Folding a group changes no pixel.
+        bus.history.begin_group();
+        rename(&mut bus, "x");
+        let last = rename(&mut bus, "y");
+        assert!(bus.history.end_group(HistoryKind::Assistant));
+        assert_eq!(bus.history.state_id(), last);
     }
 
     #[test]
