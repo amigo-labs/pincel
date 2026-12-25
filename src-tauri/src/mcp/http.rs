@@ -189,7 +189,8 @@ fn dechunk(data: &[u8]) -> Result<Option<(Vec<u8>, usize)>, ReadError> {
             };
             return Ok(end.map(|end| (body, end)));
         }
-        if body.len() + size > MAX_BODY {
+        // Not `body.len() + size`: the size comes from the client and may overflow it.
+        if size > MAX_BODY - body.len() {
             return Err(ReadError::TooLarge);
         }
         if data.len() < at + size + 2 {
@@ -273,6 +274,13 @@ pub(crate) fn write_response<W: Write>(
 mod tests {
     use super::*;
     use std::io::Cursor;
+
+    /// A chunk size near `usize::MAX` after a first chunk is too large, not an overflow.
+    #[test]
+    fn dechunk_refuses_a_size_that_would_overflow() {
+        let body = format!("1\r\na\r\n{:x}\r\n", usize::MAX);
+        assert!(matches!(dechunk(body.as_bytes()), Err(ReadError::TooLarge)));
+    }
 
     /// A stream that serves `input` and records what is written.
     struct Duplex {

@@ -31,7 +31,8 @@ fn read_path(path: &str) -> Result<Vec<u8>, String> {
 }
 
 fn write_path(path: &str, bytes: &[u8]) -> Result<(), String> {
-    fs::write(PathBuf::from(path), bytes).map_err(|e| format!("write {path}: {e}"))
+    pincel_mcp::sandbox::write_atomic(Path::new(path), bytes)
+        .map_err(|e| format!("write {path}: {e}"))
 }
 
 /// For each path, whether it names an existing file — the recent files
