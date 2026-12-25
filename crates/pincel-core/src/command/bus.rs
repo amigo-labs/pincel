@@ -16,6 +16,8 @@ use super::history::HistoryKind;
 struct Step {
     cmd: AnyCommand,
     kind: HistoryKind,
+    /// [`Bus::state_id`] while this step is the newest.
+    state: u32,
 }
 
 /// Default cap on the undo stack (matches `docs/specs/pincel.md` §6.2).
@@ -37,6 +39,9 @@ pub struct Bus {
     dropped: bool,
     /// Bumped whenever the list of steps changes (see [`Bus::revision`]).
     revision: u32,
+    /// [`Bus::state_id`] below the oldest undo step, and the last one given out.
+    base_state: u32,
+    last_state: u32,
     /// The [`DirtyRegion`] reported by the most recent successful
     /// `execute` / `undo` / `redo`. Stays as the last value across
     /// subsequent no-op calls so the caller can read it after the fact
@@ -64,6 +69,8 @@ impl Bus {
             cap,
             dropped: false,
             revision: 0,
+            base_state: 0,
+            last_state: 0,
             last_dirty: DirtyRegion::None,
             sealed: false,
             group: None,
@@ -115,8 +122,10 @@ impl Bus {
             return Ok(());
         }
         self.redo.clear();
+        let state = self.new_state();
 
         if self.cap == 0 {
+            self.base_state = state;
             return Ok(());
         }
 
@@ -125,13 +134,16 @@ impl Bus {
         } else if let Some(top) = self.undo.back_mut()
             && top.cmd.merge(&cmd)
         {
+            top.state = state;
             return Ok(());
         }
 
-        self.undo.push_back(Step { cmd, kind });
+        self.undo.push_back(Step { cmd, kind, state });
         self.revision = self.revision.wrapping_add(1);
         if self.undo.len() > self.cap {
-            self.undo.pop_front();
+            if let Some(gone) = self.undo.pop_front() {
+                self.base_state = gone.state;
+            }
             self.dropped = true;
             if let Some(start) = &mut self.group {
                 *start = start.saturating_sub(1);
@@ -162,13 +174,14 @@ impl Bus {
         };
         self.sealed = true;
         let start = start.min(self.undo.len());
+        let state = self.state_id();
         let mut steps: Vec<AnyCommand> = self.undo.drain(start..).map(|s| s.cmd).collect();
         let cmd = match steps.len() {
             0 => return false,
             1 => steps.remove(0),
             _ => AnyCommand::Batch(CommandBatch::new(steps)),
         };
-        self.undo.push_back(Step { cmd, kind });
+        self.undo.push_back(Step { cmd, kind, state });
         self.revision = self.revision.wrapping_add(1);
         true
     }
@@ -191,12 +204,15 @@ impl Bus {
         }
         let Some(Step {
             cmd: AnyCommand::PencilStroke(stroke),
+            state,
             ..
         }) = self.undo.back_mut()
         else {
             return Ok(false);
         };
         self.last_dirty = stroke.extend_to(to, pressure, cels)?;
+        self.last_state = self.last_state.wrapping_add(1);
+        *state = self.last_state;
         self.redo.clear();
         Ok(true)
     }
@@ -316,6 +332,19 @@ impl Bus {
         self.dropped
     }
 
+    /// Identifies the document's content along the history: every change gives a number
+    /// never used before, undo and redo bring back the number of the state they restore.
+    /// A host compares it with the one at the last save to tell unsaved changes; the
+    /// undo depth cannot (undo then edit, or a full history, keep the depth).
+    pub fn state_id(&self) -> u32 {
+        self.undo.back().map_or(self.base_state, |s| s.state)
+    }
+
+    fn new_state(&mut self) -> u32 {
+        self.last_state = self.last_state.wrapping_add(1);
+        self.last_state
+    }
+
     /// Number of commands available to undo.
     pub fn undo_depth(&self) -> usize {
         self.undo.len()
@@ -361,6 +390,37 @@ mod tests {
 
     fn ids(kinds: impl Iterator<Item = HistoryKind>) -> Vec<String> {
         kinds.map(|k| k.id().into_owned()).collect()
+    }
+
+    #[test]
+    fn state_id_tells_states_of_the_same_depth_apart() {
+        let (mut s, mut c) = doc();
+        let mut bus = Bus::with_capacity(2);
+        let rename = |bus: &mut Bus, name: &str, s: &mut Sprite, c: &mut CelMap| {
+            bus.seal();
+            bus.execute(SetLayerName::new(LayerId::new(0), name).into(), s, c)
+                .expect("rename");
+            bus.state_id()
+        };
+        let start = bus.state_id();
+        let saved = rename(&mut bus, "a", &mut s, &mut c);
+        assert!(bus.undo(&mut s, &mut c));
+        assert_eq!(bus.state_id(), start);
+        // Undo, then another edit: the saved depth, another document.
+        let other = rename(&mut bus, "b", &mut s, &mut c);
+        assert_ne!(other, saved);
+        // A full history keeps its depth on every edit.
+        let full = rename(&mut bus, "c", &mut s, &mut c);
+        let more = rename(&mut bus, "d", &mut s, &mut c);
+        assert_eq!(bus.undo_depth(), 2);
+        assert_ne!(more, full);
+        // Undo and redo bring the ids back, down to the oldest state left.
+        assert!(bus.undo(&mut s, &mut c));
+        assert_eq!(bus.state_id(), full);
+        assert!(bus.undo(&mut s, &mut c));
+        assert_eq!(bus.state_id(), other);
+        assert!(bus.redo(&mut s, &mut c).expect("redo"));
+        assert_eq!(bus.state_id(), full);
     }
 
     /// Three steps: add frame, rename layer, set frame 1's duration.
