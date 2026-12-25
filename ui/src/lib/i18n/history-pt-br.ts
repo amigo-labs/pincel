@@ -56,6 +56,7 @@ export const historyPtBr: Record<keyof typeof historyEn, string> = {
   'history.rename_layer': 'Renomear camada',
   'history.layer_visibility': 'Visibilidade da camada',
   'history.layer_lock': 'Bloqueio da camada',
+  'history.layer_private': 'Camada privada',
   'history.layer_opacity': 'Opacidade da camada',
   'history.layer_blend_mode': 'Modo de mesclagem da camada',
   'history.layer_properties': 'Propriedades da camada',

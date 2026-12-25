@@ -25,6 +25,7 @@
     onActivate: (layerId: number) => void;
     onToggleVisible: (layerId: number, visible: boolean) => void;
     onToggleLocked: (layerId: number, editable: boolean) => void;
+    onTogglePrivate: (layerId: number, isPrivate: boolean) => void;
     onRename: (layerId: number, name: string) => void;
     onReorder: (layerId: number, targetId: number) => void;
     onMove: (layerId: number, targetId: number, place: DropPlace) => void;
@@ -73,6 +74,7 @@
     for (const id of layerTreeOrder(doc)) {
       const kind = doc.layerKind(id);
       const editable = doc.layerEditable(id);
+      const parent = doc.layerParent(id);
       const generation = generationOf(doc, id);
       list.push({
         key: String(id),
@@ -82,6 +84,8 @@
         visible: doc.layerVisible(id),
         locked: !editable,
         lockedByParent: editable && doc.layerLocked(id),
+        private: doc.layerMarkedPrivate(id),
+        privateByParent: parent !== undefined && doc.layerPrivate(parent),
         opacity: doc.layerOpacity(id) / 255,
         blend: doc.layerBlendMode(id),
         depth: doc.layerDepth(id),
@@ -129,6 +133,7 @@
   onSelect={(row) => p.onActivate(row.ref)}
   onToggleVisible={(row) => p.onToggleVisible(row.ref, !row.visible)}
   onToggleLocked={(row) => p.onToggleLocked(row.ref, row.locked)}
+  onTogglePrivate={(row) => p.onTogglePrivate(row.ref, !row.private)}
   onRename={(row, name) => p.onRename(row.ref, name)}
   onReorder={(row, target) => p.onReorder(row.ref, target.ref)}
   onMove={(row, target, place) => p.onMove(row.ref, target.ref, place)}

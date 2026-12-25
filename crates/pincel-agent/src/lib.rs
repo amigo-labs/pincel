@@ -17,6 +17,7 @@ mod image;
 pub mod live;
 mod pixel;
 mod preview;
+mod private;
 mod resources;
 mod schema;
 mod select;
@@ -172,6 +173,8 @@ pub fn call(
             message: "arguments must be an object".to_owned(),
         });
     };
-    let mut ctx = Ctx { ws, host };
-    (tool.run)(&mut ctx, &args::Args::new(map))
+    let args = args::Args::new(map);
+    let hidden = private::guard(ws, name, &args)?;
+    let result = (tool.run)(&mut Ctx { ws, host }, &args);
+    private::release(ws, hidden, result)
 }

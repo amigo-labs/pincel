@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 
 use super::ImageDoc;
 use crate::args::{Args, Place, placement};
+use crate::private::PRIVATE_NAME;
 use crate::{AgentError, Ctx, ToolOutput};
 
 /// Image blend modes by their wire name (the Pixel names they share).
@@ -76,7 +77,7 @@ pub(crate) fn layers_json(doc: &ImageDoc) -> Value {
             json!({
                 "id": doc.layer_id(i),
                 "index": i,
-                "name": l.name,
+                "name": if d.effectively_private(i) { PRIVATE_NAME } else { l.name.as_str() },
                 "kind": if l.is_group() { "group" } else { "image" },
                 "tileset": null,
                 "parent": d.parent_index(i).map(|p| doc.layer_id(p)),
@@ -84,6 +85,7 @@ pub(crate) fn layers_json(doc: &ImageDoc) -> Value {
                 "opacity": opacity_255(l.opacity),
                 "blend": blend_name(l.blend_mode),
                 "locked": l.locked,
+                "private": d.effectively_private(i),
             })
         })
         .collect();

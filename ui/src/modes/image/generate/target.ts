@@ -6,6 +6,7 @@
 
 import { core } from '../core/wasm';
 import { syncInfo } from '../core/controller';
+import { subtreeEnd } from '../core/layer-tree';
 import { editor, type ImageTab } from '../stores/editor.svelte';
 import { gestureControl } from '../tools/gesture-control';
 import { targetBox, type GenTarget } from '../../../lib/comfyui/generate-params';
@@ -33,6 +34,11 @@ export function imageTarget(tab: ImageTab): GenTarget {
       handle === null ? new Uint8Array() : core.generationInput(handle, box.x, box.y, box.w, box.h, width, height),
     maskPng: (mask, box, width, height) => core.generationMaskPng(mask, box.w, box.h, width, height),
     blocked: () => null,
+    readsPrivate: () => {
+      if (handle === null) return false;
+      const { layers, active_layer: i } = core.documentInfo(handle);
+      return layers.slice(i, subtreeEnd(layers, i)).some((l) => l.private || l.private_by_parent);
+    },
     // The strip shows the variants as they came (comfyui-generate AC-10).
     thumbnail: (variant) => variant,
     apply: (variant, box, mask, name, generation) => {

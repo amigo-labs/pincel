@@ -21,6 +21,7 @@
     selectLayer,
     setLayerBlendMode,
     setLayerLocked,
+    setLayerPrivate,
     setLayerOpacity,
     setLayerVisible,
   } from '../../core/controller';
@@ -73,6 +74,8 @@
           visible: l.visible,
           locked: l.locked,
           lockedByParent: l.locked_by_parent,
+          private: l.private,
+          privateByParent: l.private_by_parent,
           opacity: l.opacity,
           blend: l.blend_mode,
           depth: l.depth,
@@ -128,6 +131,7 @@
   onSelect={(row) => selectLayer(row.ref)}
   onToggleVisible={(row) => setLayerVisible(row.ref, !row.visible)}
   onToggleLocked={(row) => setLayerLocked(row.ref, !row.locked)}
+  onTogglePrivate={(row) => setLayerPrivate(row.ref, !row.private)}
   onRename={(row, name) => renameLayer(row.ref, name)}
   onReorder={reorder}
   onMove={(row, target, place) => moveLayerTo(row.ref, target.ref, place)}

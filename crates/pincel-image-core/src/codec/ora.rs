@@ -166,9 +166,9 @@ pub fn to_ora_bytes(doc: &Document, compression: u8) -> Result<Vec<u8>, OraError
 
     let (w, h) = (doc.canvas.width(), doc.canvas.height());
     let layers = doc.layers();
-    // Declared only when used, so a file without generated layers stays
-    // byte for byte as before generation info existed.
-    let namespace = if layers.iter().any(|l| l.generation.is_some()) {
+    // Declared only when used, so a file without generated or private
+    // layers stays byte for byte as before those attributes existed.
+    let namespace = if layers.iter().any(|l| l.generation.is_some() || l.private) {
         format!(" xmlns:pincel=\"{GENERATION_NS}\"")
     } else {
         String::new()
@@ -244,7 +244,7 @@ fn write_run<W: Write + std::io::Seek>(
     for (index, end) in roots.into_iter().rev() {
         let layer = &layers[index];
         let attrs = format!(
-            "name=\"{}\"{} opacity=\"{:.3}\" visibility=\"{}\" composite-op=\"{}\"{}{}",
+            "name=\"{}\"{} opacity=\"{:.3}\" visibility=\"{}\" composite-op=\"{}\"{}{}{}",
             escape(&layer.name),
             if layer.is_group() {
                 String::new()
@@ -256,6 +256,11 @@ fn write_run<W: Write + std::io::Seek>(
             composite_op(layer.blend_mode),
             if layer.locked {
                 " edit-locked=\"true\""
+            } else {
+                ""
+            },
+            if layer.private {
+                " pincel:private=\"true\""
             } else {
                 ""
             },
@@ -319,7 +324,7 @@ fn stack_events(xml: &str) -> Vec<StackEvent> {
     out
 }
 
-/// Opacity, visibility, blend mode and lock of a `<layer>` or `<stack>` tag.
+/// Opacity, visibility, blend mode, lock and private mark of a `<layer>` or `<stack>` tag.
 fn read_properties(layer: &mut Layer, tag: &str) {
     layer.opacity = attr(tag, "opacity")
         .and_then(|v| v.parse::<f32>().ok())
@@ -328,6 +333,7 @@ fn read_properties(layer: &mut Layer, tag: &str) {
     layer.visible = attr(tag, "visibility").as_deref() != Some("hidden");
     layer.blend_mode = blend_from_op(attr(tag, "composite-op").as_deref().unwrap_or(""));
     layer.locked = attr(tag, "edit-locked").as_deref() == Some("true");
+    layer.private = attr(tag, "pincel:private").as_deref() == Some("true");
 }
 
 /// Parse an OpenRaster archive into a document.
@@ -1004,5 +1010,34 @@ mod tests {
         let tag = r#" name="a &amp; b" xname='no' x="3""#;
         assert_eq!(attr(tag, "name").as_deref(), Some("a & b"));
         assert_eq!(attr(tag, "x").as_deref(), Some("3"));
+    }
+
+    #[test]
+    fn private_marks_of_layers_and_groups_round_trip() {
+        let mut doc = Document::new(2, 2).expect("doc");
+        let mut group = Layer::new_group("G");
+        group.private = true;
+        let child = Layer::new_transparent("c", 2, 2).with_parent(Some(group.id));
+        let mut top = Layer::new_transparent("top", 2, 2);
+        top.private = true;
+        doc.layers.extend([group, child, top]);
+        let back = from_ora_bytes(&to_ora_bytes(&doc, 1).expect("write")).expect("read");
+        let marks = |d: &Document| d.layers.iter().map(|l| l.private).collect::<Vec<_>>();
+        assert_eq!(marks(&back), [false, true, false, true]);
+        assert!(back.effectively_private(2));
+        // The prefix is declared without any generated layer as well, or a
+        // namespace-aware reader rejects the file.
+        let declared = format!("xmlns:pincel=\"{GENERATION_NS}\"");
+        for only in [1, 3] {
+            let mut one = doc.clone();
+            for (i, l) in one.layers.iter_mut().enumerate() {
+                l.private = i == only;
+            }
+            let xml = stack_xml(&to_ora_bytes(&one, 1).expect("write"));
+            assert!(xml.contains(&declared), "{xml}");
+        }
+        let snap = crate::codec::snapshot::to_snapshot_bytes(&doc);
+        let back = crate::codec::snapshot::from_snapshot_bytes(&snap).expect("snapshot");
+        assert_eq!(marks(&back), marks(&doc));
     }
 }

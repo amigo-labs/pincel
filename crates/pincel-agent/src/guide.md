@@ -310,6 +310,13 @@ The loop is plan → draw → preview → export, in both modes.
 - Drawing on the wrong layer: tools act on the active layer; `layer.add`
   makes the new layer active, and `layer.list` shows the ids to pass as
   `layer`.
+- A layer with `private: true` in `layer.list` is one the user keeps from
+  agents. Previews, exports and `all_layers` sampling leave it out
+  (`private_layers_omitted` says how many), so a hole there is not a
+  mistake: do not fill it. Calls that name or merge it fail, and so do
+  `doc.undo`, `doc.redo`, `image.auto_crop`, `frame.remove` of a frame it has
+  content on and, in an indexed document, `palette.set_entry`; only the user
+  can unmark it.
 - Locked layers refuse edits; unlock with `layer.set` and `locked: false`.
 - A selection limits `draw.fill`, `draw.gradient`, `draw.text`,
   `adjust.apply` and `effect.apply` (in Image mode every drawing tool, see

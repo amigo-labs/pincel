@@ -22,6 +22,7 @@ mod layers;
 mod live;
 mod pixel_paint;
 mod preview;
+mod private;
 mod rotate_zoom;
 mod select;
 mod select_fill;

@@ -219,7 +219,7 @@ fn map_layer(layer: &Layer, child_level: u16) -> Result<LayerChunk, CodecError> 
         opacity: layer.opacity,
         name: layer.name.clone(),
         tileset_index,
-        user_data: map_user_data(layer.user_data.as_ref()),
+        user_data: map_user_data(layer.user_data_with_marker().as_ref()),
     })
 }
 

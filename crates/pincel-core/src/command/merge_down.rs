@@ -27,6 +27,8 @@ struct Prior {
     upper_index: usize,
     upper: Layer,
     upper_cels: Vec<Cel>,
+    /// The lower layer's private mark before the merge.
+    lower_private: bool,
     /// The lower layer's cel per touched frame before the merge (`None`
     /// when the lower layer had no cel there).
     lower_cels: Vec<(FrameIndex, Option<Cel>)>,
@@ -132,10 +134,16 @@ impl Command for MergeDown {
             upper_cels.push(upper_cel);
         }
         doc.layers.remove(index);
+        // The merged pixels show the upper layer's, so its mark stays on
+        // them (docs/specs/agent-private-layers.md AC-04).
+        let lower = &mut doc.layers[index - 1];
+        let lower_private = lower.private;
+        lower.private |= upper_layer.private;
         self.prior = Some(Prior {
             upper_index: index,
             upper: upper_layer,
             upper_cels,
+            lower_private,
             lower_cels: lower_prior,
         });
         Ok(())
@@ -145,6 +153,13 @@ impl Command for MergeDown {
         let Some(p) = self.prior.take() else {
             return;
         };
+        if let Some(lower) = p
+            .upper_index
+            .checked_sub(1)
+            .and_then(|i| doc.layers.get_mut(i))
+        {
+            lower.private = p.lower_private;
+        }
         self.restore(
             doc,
             cels,

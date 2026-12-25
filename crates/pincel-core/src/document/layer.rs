@@ -111,6 +111,9 @@ pub struct Layer {
     pub kind: LayerKind,
     pub visible: bool,
     pub editable: bool,
+    /// Marked private by the user: agents never see or change the layer
+    /// (docs/specs/agent-private-layers.md).
+    pub private: bool,
     pub blend_mode: BlendMode,
     pub opacity: u8,
     /// `Some(parent)` if this layer is nested inside a group.
@@ -147,11 +150,59 @@ impl Layer {
             kind,
             visible: true,
             editable: true,
+            private: false,
             blend_mode: BlendMode::Normal,
             opacity: 255,
             parent: None,
             extra_flags: 0,
             user_data: None,
+        }
+    }
+}
+
+/// The last line of a private layer's user-data text in an `.aseprite`
+/// file. The format has no room for the mark elsewhere, and Aseprite keeps
+/// the text when it saves the file (docs/specs/agent-private-layers.md).
+const PRIVATE_MARKER: &str = "Pincel: private";
+
+impl Layer {
+    /// The user data an `.aseprite` file stores for this layer: its own,
+    /// with the private marker as the last line of the text when the layer
+    /// is marked.
+    pub(crate) fn user_data_with_marker(&self) -> Option<super::UserData> {
+        if !self.private {
+            return self.user_data.clone();
+        }
+        let mut data = self.user_data.clone().unwrap_or_default();
+        data.text = Some(match data.text {
+            Some(text) => format!("{text}\n{PRIVATE_MARKER}"),
+            None => PRIVATE_MARKER.to_owned(),
+        });
+        Some(data)
+    }
+
+    /// Undo [`Layer::user_data_with_marker`] on a layer read from a file.
+    pub(crate) fn take_private_marker(&mut self) {
+        let Some(data) = &mut self.user_data else {
+            return;
+        };
+        let Some(rest) = data.text.as_deref().and_then(|t| {
+            t.trim_end_matches(['\r', '\n'])
+                .strip_suffix(PRIVATE_MARKER)
+        }) else {
+            return;
+        };
+        // The marker is a line of its own, not the end of the user's note.
+        data.text = if rest.is_empty() {
+            None
+        } else if let Some(note) = rest.strip_suffix('\n') {
+            Some(note.strip_suffix('\r').unwrap_or(note).to_owned())
+        } else {
+            return;
+        };
+        self.private = true;
+        if data.is_empty() {
+            self.user_data = None;
         }
     }
 }

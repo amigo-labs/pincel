@@ -39,7 +39,8 @@ pub use merge::{FlattenImage, MergeDown, MergeGroup, MergeVisible};
 pub use paste::PasteLayer;
 pub use pixels::SetPixels;
 pub use properties::{
-    RenameLayer, SetLayerBlendMode, SetLayerLocked, SetLayerOpacity, SetLayerVisible,
+    RenameLayer, SetLayerBlendMode, SetLayerLocked, SetLayerOpacity, SetLayerPrivate,
+    SetLayerVisible,
 };
 pub use resize::{Anchor, ResizeCanvas};
 pub use selection::{MoveSelection, SetSelection};

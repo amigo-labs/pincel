@@ -55,6 +55,7 @@ export const historyEs: Record<keyof typeof historyEn, string> = {
   'history.rename_layer': 'Renombrar capa',
   'history.layer_visibility': 'Visibilidad de capa',
   'history.layer_lock': 'Bloqueo de capa',
+  'history.layer_private': 'Capa privada',
   'history.layer_opacity': 'Opacidad de capa',
   'history.layer_blend_mode': 'Modo de fusión de capa',
   'history.layer_properties': 'Propiedades de capa',

@@ -30,8 +30,8 @@ pub use command::{
     LiveEdit, LiveGradient, LiveObject, LiveParams, LiveShape, LiveShapeKind, LiveTransform,
     MergeDown, MergeGroup, MergeVisible, MoveLayer, MoveLayerTo, PasteLayer, RemoveLayer,
     RenameLayer, ResizeCanvas, RotateCanvas, RotateLayer90, ScaleImage, SetLayerBlendMode,
-    SetLayerLocked, SetLayerOpacity, SetLayerVisible, SetPixels, SetSelection, TransformLayer,
-    TransformLift, TransformSettings, UndoStack, auto_crop_rect,
+    SetLayerLocked, SetLayerOpacity, SetLayerPrivate, SetLayerVisible, SetPixels, SetSelection,
+    TransformLayer, TransformLift, TransformSettings, UndoStack, auto_crop_rect,
 };
 pub use document::{
     CanvasSize, ColorProfile, Document, DocumentMetadata, GenerationInfo, ImageBuffer, Layer,

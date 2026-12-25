@@ -46,6 +46,7 @@ mod set_layer_blend_mode;
 mod set_layer_editable;
 mod set_layer_name;
 mod set_layer_opacity;
+mod set_layer_private;
 mod set_layer_visible;
 mod set_pixel;
 mod set_slice_key;
@@ -106,6 +107,7 @@ pub use set_layer_blend_mode::SetLayerBlendMode;
 pub use set_layer_editable::SetLayerEditable;
 pub use set_layer_name::SetLayerName;
 pub use set_layer_opacity::SetLayerOpacity;
+pub use set_layer_private::SetLayerPrivate;
 pub use set_layer_visible::SetLayerVisible;
 pub use set_pixel::SetPixel;
 pub use set_slice_key::SetSliceKey;
@@ -172,6 +174,7 @@ pub enum AnyCommand {
     ReorderLayer(ReorderLayer),
     MoveLayerTo(MoveLayerTo),
     SetLayerEditable(SetLayerEditable),
+    SetLayerPrivate(SetLayerPrivate),
     SetLayerName(SetLayerName),
     SetLayerVisible(SetLayerVisible),
     AddLayer(AddLayer),
@@ -238,6 +241,7 @@ impl AnyCommand {
             Self::ReorderLayer(c) => c.apply(doc, cels),
             Self::MoveLayerTo(c) => c.apply(doc, cels),
             Self::SetLayerEditable(c) => c.apply(doc, cels),
+            Self::SetLayerPrivate(c) => c.apply(doc, cels),
             Self::SetLayerName(c) => c.apply(doc, cels),
             Self::SetLayerVisible(c) => c.apply(doc, cels),
             Self::AddLayer(c) => c.apply(doc, cels),
@@ -300,6 +304,7 @@ impl AnyCommand {
             Self::ReorderLayer(c) => c.revert(doc, cels),
             Self::MoveLayerTo(c) => c.revert(doc, cels),
             Self::SetLayerEditable(c) => c.revert(doc, cels),
+            Self::SetLayerPrivate(c) => c.revert(doc, cels),
             Self::SetLayerName(c) => c.revert(doc, cels),
             Self::SetLayerVisible(c) => c.revert(doc, cels),
             Self::AddLayer(c) => c.revert(doc, cels),
@@ -411,6 +416,7 @@ impl AnyCommand {
             Self::MoveSelectionContent(_) => K::MoveSelection,
             Self::MoveLayer(_) | Self::ReorderLayer(_) | Self::MoveLayerTo(_) => K::MoveLayer,
             Self::SetLayerEditable(_) => K::LayerLock,
+            Self::SetLayerPrivate(_) => K::LayerPrivate,
             Self::SetLayerName(_) => K::RenameLayer,
             Self::SetLayerVisible(_) => K::LayerVisibility,
             Self::AddLayer(c) => c.history_kind(),
@@ -475,6 +481,7 @@ impl AnyCommand {
             Self::ReorderLayer(c) => c.dirty_region(),
             Self::MoveLayerTo(c) => c.dirty_region(),
             Self::SetLayerEditable(c) => c.dirty_region(),
+            Self::SetLayerPrivate(c) => c.dirty_region(),
             Self::SetLayerName(c) => c.dirty_region(),
             Self::SetLayerVisible(c) => c.dirty_region(),
             Self::AddLayer(c) => c.dirty_region(),
@@ -700,6 +707,12 @@ impl From<ReorderLayer> for AnyCommand {
 impl From<SetLayerEditable> for AnyCommand {
     fn from(c: SetLayerEditable) -> Self {
         Self::SetLayerEditable(c)
+    }
+}
+
+impl From<SetLayerPrivate> for AnyCommand {
+    fn from(c: SetLayerPrivate) -> Self {
+        Self::SetLayerPrivate(c)
     }
 }
 

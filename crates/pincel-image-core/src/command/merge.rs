@@ -40,6 +40,8 @@ pub struct MergeDown {
 struct MergeDownUndo {
     upper: Layer,
     lower: LayerTiles,
+    /// The lower layer's private mark before the merge.
+    lower_private: bool,
     active: usize,
 }
 
@@ -92,10 +94,15 @@ impl Command for MergeDown {
         let merged = compose(&pair);
         let [base, upper] = pair;
         let tiles = LayerTiles::diff(&base.pixels, &merged);
-        doc.layers[self.index - 1].pixels = merged;
+        let target = &mut doc.layers[self.index - 1];
+        target.pixels = merged;
+        // The merged pixels show the upper layer's, so its mark stays on
+        // them (docs/specs/agent-private-layers.md AC-04).
+        target.private |= upper.private;
         self.before = Some(MergeDownUndo {
             upper,
             lower: tiles,
+            lower_private: base.private,
             active,
         });
         doc.set_active_layer(self.index - 1)
@@ -106,6 +113,7 @@ impl Command for MergeDown {
         let MergeDownUndo {
             upper,
             mut lower,
+            lower_private,
             active,
         } = undo;
         let len = doc.layers.len();
@@ -117,6 +125,7 @@ impl Command for MergeDown {
                     len,
                 })?;
         lower.swap(&mut target.pixels);
+        target.private = lower_private;
         doc.insert_layer(self.index, upper)?;
         doc.set_active_layer(active)
     }
@@ -134,6 +143,12 @@ impl Command for MergeDown {
     fn as_any(&self) -> &dyn Any {
         self
     }
+}
+
+/// Whether a layer made from `layers` must be private: one of them is
+/// (docs/specs/agent-private-layers.md AC-04).
+fn any_private(layers: &[Layer]) -> bool {
+    layers.iter().any(|l| l.private)
 }
 
 /// [`compose`] of `layers`, or a transparent canvas when they hold no raster
@@ -185,6 +200,7 @@ impl Command for MergeGroup {
         let merged = Layer {
             kind: LayerKind::Raster,
             pixels,
+            private: any_private(&doc.layers()[self.index..end]),
             ..group.clone()
         };
         self.before = Some(snapshot(doc));
@@ -266,6 +282,7 @@ impl Command for MergeVisible {
             .collect();
         let mut merged = Layer::from_pixels("Merged", canvas_composite(doc, &visible_layers));
         merged.id = *self.id.get_or_insert(merged.id);
+        merged.private = any_private(&visible_layers);
 
         // Keep the hidden runs in order and put the merged layer where the
         // lowest visible run was; everything below it is hidden.
@@ -333,6 +350,7 @@ impl Command for FlattenImage {
         let flattened = compose_over(doc.layers(), Color::WHITE);
         let mut layer = Layer::from_pixels("Background", flattened);
         layer.id = *self.id.get_or_insert(layer.id);
+        layer.private = any_private(doc.layers());
         // The old layers move into the snapshot instead of being copied.
         self.before = Some(take_snapshot(doc, vec![layer]));
         doc.set_active_layer(0)
@@ -670,5 +688,45 @@ mod tests {
         let mut cmd = FlattenImage::new();
         cmd.apply(&mut doc).unwrap();
         assert_eq!(compose(doc.layers()).data(), doc.layers()[0].pixels.data());
+    }
+
+    fn marks(doc: &Document) -> Vec<bool> {
+        doc.layers().iter().map(|l| l.private).collect()
+    }
+
+    #[test]
+    fn merging_a_private_layer_makes_the_result_private_and_undo_restores_the_marks() {
+        // The private layer is `b` (index 4), inside H inside G.
+        let cases: [(&str, Box<dyn Command>); 3] = [
+            ("group", Box::new(MergeGroup::at(1))),
+            ("visible", Box::new(MergeVisible::new())),
+            ("flatten", Box::new(FlattenImage::new())),
+        ];
+        for (name, cmd) in cases {
+            let mut doc = grouped_doc();
+            doc.layers[4].private = true;
+            let before = marks(&doc);
+            let mut bus = CommandBus::new(doc);
+            bus.apply(cmd).expect(name);
+            let merged = bus.document.active_layer_index();
+            assert!(bus.document.layers()[merged].private, "{name}");
+            bus.undo().expect("undo");
+            assert_eq!(marks(&bus.document), before, "{name}");
+        }
+    }
+
+    #[test]
+    fn merge_down_keeps_the_private_mark_of_either_layer() {
+        for (lower, upper) in [(false, true), (true, false), (false, false)] {
+            let mut doc = Document::new(2, 2).expect("doc");
+            doc.layers.push(Layer::new_transparent("up", 2, 2));
+            doc.layers[0].private = lower;
+            doc.layers[1].private = upper;
+            let mut bus = CommandBus::new(doc);
+            bus.apply(Box::new(MergeDown::at(1))).expect("merge");
+            assert_eq!(marks(&bus.document), [lower || upper]);
+            bus.undo().expect("undo");
+            assert_eq!(marks(&bus.document), [lower, upper]);
+        }
     }
 }
