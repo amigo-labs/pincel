@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.22.0](https://github.com/amigo-labs/pincel/compare/v1.21.1...v1.22.0) (2026-12-25)
+
+
+### Features
+
+* **pincel-agent:** keep private layers from every tool (AC-05..AC-11, AC-13, AC-14) ([e45f66f](https://github.com/amigo-labs/pincel/commit/e45f66f3d7aac02e82c4a5045f36efb98ea1d2ba))
+* **pincel-core:** private mark on layers, kept in .aseprite and merges (AC-01..AC-04) ([307b01e](https://github.com/amigo-labs/pincel/commit/307b01e2388d4cabc95d7f7c44cf9a78c8965cbe))
+* **pincel-image-core:** private mark on layers, kept in OpenRaster and merges (AC-01..AC-04) ([eef583a](https://github.com/amigo-labs/pincel/commit/eef583aaa925abf3a62f0f2ec561f5b22ca630b3))
+* **pincel-wasm:** private layer switch and generation check (AC-01, AC-02, AC-12) ([10126a0](https://github.com/amigo-labs/pincel/commit/10126a0ea17791a047d05a61b78054ec9aee8da1))
+* private layers that agents can neither see nor change ([2a69e97](https://github.com/amigo-labs/pincel/commit/2a69e97836ebd0225f2037e53c3b63babe4ea395))
+* **ui:** private layers in the Layers panel, gen.image and the Assistant prompt (AC-01, AC-02, AC-08, AC-12) ([488a9bc](https://github.com/amigo-labs/pincel/commit/488a9bcfebfc11fdf4949d97270e085a61be82b1))
+
+
+### Bug Fixes
+
+* **pincel-agent:** canvas transforms do not name a private tilemap layer (AC-08) ([417e461](https://github.com/amigo-labs/pincel/commit/417e46187b26f6c02eb564f25e781d187d851b58))
+* **pincel-agent:** keep frame removal and indexed recoloring off private layers (AC-15) ([39142ae](https://github.com/amigo-labs/pincel/commit/39142aeab76d120fbcddb2ef6dfd6b092fd5208c))
+* **pincel-image-core:** declare the pincel namespace for private layers in OpenRaster (AC-16) ([7ef8591](https://github.com/amigo-labs/pincel/commit/7ef8591213b3c36eaade5cafaba0d291d0359ae0))
+* **ui:** a layer marked before its private group shows the group's lock on the switch (AC-02) ([59912b1](https://github.com/amigo-labs/pincel/commit/59912b1db867a2dae3eb0954fa9fff923d0612c9))
+
 ## [1.21.1](https://github.com/amigo-labs/pincel/compare/v1.21.0...v1.21.1) (2026-12-08)
 
 
