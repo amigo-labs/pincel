@@ -157,6 +157,7 @@ export interface DocumentInfo {
   can_redo: boolean;
   /** Entries on the undo stack. */
   undo_depth: number;
+  state_id: number;
   /** Whether a selection is currently active. */
   has_selection: boolean;
   /** Changes whenever the selection may have changed; compare for

@@ -170,10 +170,10 @@ export function flatteningLoses(tab: ImageTab | null = tabs.active): boolean {
   );
 }
 
-/** Marks the document as saved: it reads clean until its undo depth moves
+/** Marks the document as saved: it reads clean until it changes
  *  again. */
 export function markSaved(tab: ImageTab | null = tabs.active): void {
-  if (tab) tab.doc.savedUndoDepth = tab.doc.undoDepth;
+  if (tab) tab.doc.savedStateId = tab.doc.stateId;
 }
 
 const EXTENSION: Record<DocSaveFormat, string> = {
@@ -209,7 +209,7 @@ export async function writeDocument(
     : { name: `${fileStem(tab)}.${EXTENSION[format]}`, handle: null, path: null };
   // The file is the document as it is now: edits made while the job
   // worker encodes it stay unsaved (performance-background-jobs AC-03).
-  const depth = tab.doc.undoDepth;
+  const state = tab.doc.stateId;
   // A fresh ArrayBuffer, so the file layer owns standalone memory.
   const bytes = new Uint8Array(await encodeInBackground(handle, format, { level: 6, quality }));
   const written = await writeTarget(bytes, target, { forceAs, format });
@@ -224,6 +224,6 @@ export async function writeDocument(
   });
   // The state that was written is the saved one, even if the user kept
   // editing while the file was written.
-  tab.doc.savedUndoDepth = depth;
+  tab.doc.savedStateId = state;
   return written;
 }

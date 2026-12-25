@@ -59,9 +59,11 @@ function docInit() {
     historyRev: -1,
     /** How the document began: names the start entry (history-panel AC-03). */
     origin: 'start' as HistoryOrigin,
-    /** Undo depth at the last save / load; `-1` marks a recovered
+    /** The core's id of the document state; undo and redo restore it. */
+    stateId: 0,
+    /** `stateId` at the last save / load; `-1` marks a recovered
      *  document as unsaved. */
-    lastSavedUndoDepth: 0,
+    savedStateId: 0,
     canvasW: 64,
     canvasH: 64,
     currentFrame: 0,

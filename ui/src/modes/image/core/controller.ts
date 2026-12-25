@@ -161,6 +161,7 @@ export function syncInfo(): void {
   editor.canUndo = info.can_undo;
   editor.canRedo = info.can_redo;
   editor.undoDepth = info.undo_depth;
+  editor.stateId = info.state_id;
   const history = core.history(editor.handle);
   if (!sameHistory(history, editor.history)) editor.history = history;
   editor.layers = info.layers;
@@ -630,7 +631,7 @@ export function noteTextPainted(depthBefore: number): void {
 /** Marks the document as having unsaved changes (e.g. after recovering an
  *  autosave snapshot, which is newer than any file on disk). */
 export function markUnsaved(): void {
-  editor.savedUndoDepth = -1;
+  editor.savedStateId = -1;
 }
 
 /** OpenRaster bytes of the current document; `fast` trades size for speed

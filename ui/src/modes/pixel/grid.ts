@@ -134,6 +134,7 @@ export function applyGridSettings(s: GridSettings): void {
       return;
     }
     ed.undoDepth = d.undoDepth;
+    ed.stateId = d.stateId;
     ed.redoDepth = d.redoDepth;
     syncHistory();
   }

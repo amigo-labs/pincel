@@ -56,9 +56,9 @@ export function bindTabHooks(next: TabHooks): void {
   hooks = next;
 }
 
-/** "Modified since last save": the tab's undo depth moved off the saved one. */
+/** "Modified since last save": the document is not in the state last saved. */
 export function isTabDirty(tab: PixelTab | null = tabs.active): boolean {
-  return tab !== null && tab.doc.doc !== null && tab.doc.undoDepth !== tab.doc.lastSavedUndoDepth;
+  return tab !== null && tab.doc.doc !== null && tab.doc.stateId !== tab.doc.savedStateId;
 }
 
 /** The File ▸ Save / Save As of `tab` running now, or `null`. */
@@ -73,8 +73,8 @@ export function attachTab(tab: PixelTab, opts: { docId?: string; recovered?: boo
   const autosave = new AutosaveSession(
     {
       mode: 'pixel',
-      depth: () => tab.doc.doc?.undoDepth ?? null,
-      savedDepth: () => tab.doc.lastSavedUndoDepth,
+      state: () => tab.doc.doc?.stateId ?? null,
+      savedState: () => tab.doc.savedStateId,
       busy: () => file.busy || runningSave(tab) !== null,
       name: () => tab.file.saveTarget.name,
       encode: () => (tab.doc.doc ? new Uint8Array(tab.doc.doc.saveAseprite()) : null),
@@ -147,11 +147,11 @@ async function saveInner(tab: PixelTab, ex: TabExtras, forceAs: boolean): Promis
   if (doc === null) return false;
   try {
     const bytes = new Uint8Array(doc.saveAseprite());
-    const depth = doc.undoDepth;
+    const state = doc.stateId;
     const next = await writeTarget(bytes, tab.file.saveTarget, { forceAs });
     if (next === null) return false;
     tab.file.saveTarget = next;
-    tab.doc.lastSavedUndoDepth = depth;
+    tab.doc.savedStateId = state;
     ed.status = t('px.saved', { bytes: bytes.length, name: next.name });
     await ex.autosave.saved();
     await recordRecent(tab);
