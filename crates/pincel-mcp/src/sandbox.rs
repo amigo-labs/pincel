@@ -2,8 +2,9 @@
 //! directory, symlinks included (docs/specs/mcp-headless-pixel.md AC-34 …
 //! AC-36).
 
+use std::ffi::OsString;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Component, Path, PathBuf};
 
 use pincel_agent::FileHost;
@@ -86,6 +87,33 @@ impl Sandbox {
     }
 }
 
+/// Write `bytes` to `path` through a file beside it that then takes its place, so a full
+/// disk or a crash leaves the old file whole. A symlink keeps pointing at its target and
+/// the file keeps its permissions. In a folder that takes no new files it writes in place.
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let mut name = OsString::from(".");
+    name.push(target.file_name().unwrap_or_default());
+    name.push(format!(".{}.part", std::process::id()));
+    let part = target.with_file_name(name);
+    let Ok(mut file) = fs::File::create(&part) else {
+        return fs::write(&target, bytes);
+    };
+    let written = (|| {
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        if let Ok(old) = fs::metadata(&target) {
+            fs::set_permissions(&part, old.permissions())?;
+        }
+        fs::rename(&part, &target)
+    })();
+    if written.is_err() {
+        let _ = fs::remove_file(&part);
+    }
+    written
+}
+
 impl FileHost for Sandbox {
     fn read(&mut self, path: &str) -> Result<Vec<u8>, String> {
         let full = self.resolve(path)?;
@@ -97,7 +125,7 @@ impl FileHost for Sandbox {
         if let Some(dir) = full.parent() {
             fs::create_dir_all(dir).map_err(|e| format!("{path}: {e}"))?;
         }
-        fs::write(&full, bytes).map_err(|e| format!("{path}: {e}"))
+        write_atomic(&full, bytes).map_err(|e| format!("{path}: {e}"))
     }
 
     fn check_write(&mut self, path: &str) -> Result<(), String> {
@@ -109,6 +137,29 @@ impl FileHost for Sandbox {
 mod tests {
     use super::*;
     use crate::test_dir;
+
+    #[test]
+    fn write_atomic_replaces_the_file_and_leaves_no_part() {
+        let dir = test_dir("sandbox-atomic");
+        let file = dir.join("a.aseprite");
+        write_atomic(&file, b"one").expect("new file");
+        write_atomic(&file, b"two").expect("replace");
+        assert_eq!(fs::read(&file).expect("read"), b"two");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&file, fs::Permissions::from_mode(0o640)).expect("chmod");
+            let link = dir.join("link.aseprite");
+            std::os::unix::fs::symlink(&file, &link).expect("symlink");
+            write_atomic(&link, b"three").expect("through the link");
+            assert!(fs::symlink_metadata(&link).expect("link").is_symlink());
+            assert_eq!(fs::read(&file).expect("read"), b"three");
+            let mode = fs::metadata(&file).expect("meta").permissions().mode();
+            assert_eq!(mode & 0o777, 0o640);
+            fs::remove_file(&link).expect("cleanup");
+        }
+        assert_eq!(fs::read_dir(&dir).expect("dir").count(), 1);
+    }
 
     #[test]
     fn resolve_rejects_parent_escape_and_absolute_paths() {
