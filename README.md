@@ -47,7 +47,7 @@ cd ui
 pnpm wasm:build     # first: the UI links the generated wasm packages
 pnpm install
 pnpm dev            # http://localhost:5173/app/
-pnpm tauri:dev      # the desktop app
+TAURI_APP_PATH=../src-tauri pnpm tauri:dev   # the desktop app
 ```
 
 Tests and lints: `cargo test`, `cargo clippy` and `pnpm lint && pnpm check && pnpm build && pnpm test:e2e`, with the exact crate lists in [`AGENTS.md`](AGENTS.md) §10.

@@ -71,6 +71,7 @@ pub fn read_aseprite(bytes: &[u8]) -> Result<AsepriteReadOutput, CodecError> {
     // entry — which would block M8.4 entirely. Going one level lower keeps
     // the data the adapter actually needs (header, layers, frames, palette,
     // tags) while exposing tilemap cels for our own decode.
+    check_cel_layers(bytes)?;
     let file = parse_file(bytes).map_err(|e| CodecError::Parse(e.to_string()))?;
 
     let color_mode = map_color_mode(file.header.color_depth)?;
@@ -375,8 +376,7 @@ fn decode_tilemap_cel(
     let expected_bytes = tile_count.checked_mul(4).ok_or_else(|| {
         CodecError::TilemapDecode("tilemap byte size overflowed usize".to_string())
     })?;
-    let mut buf = vec![0u8; expected_bytes];
-    decompress(data, &mut buf).map_err(|e| CodecError::TilemapDecode(format!("{e:?}")))?;
+    let buf = inflate(data, expected_bytes).map_err(CodecError::TilemapDecode)?;
     let mut tiles = Vec::with_capacity(tile_count);
     for chunk in buf.as_chunks::<4>().0 {
         let raw = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
@@ -735,6 +735,37 @@ fn map_slice_key(key: &aseprite_loader::binary::chunks::slice::SliceKey) -> Slic
     }
 }
 
+/// Reject a cel on the layer right behind the last one. `parse_file` refuses
+/// every higher index itself but panics on this one (`>` for `>=`).
+fn check_cel_layers(bytes: &[u8]) -> Result<(), CodecError> {
+    let raw = parse_raw_file(bytes).map_err(|e| CodecError::Parse(e.to_string()))?;
+    let chunks = || raw.frames.iter().flat_map(|f| &f.chunks);
+    let layers = chunks().filter(|c| matches!(c, Chunk::Layer(_))).count();
+    for chunk in chunks() {
+        if let Chunk::Cel(c) = chunk {
+            let index = usize::from(c.layer_index);
+            if index == layers {
+                return Err(CodecError::LayerIndexOutOfRange { index });
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Inflate `data` into the `len` bytes the file's header promises.
+///
+/// Deflate shrinks at most about 1032 : 1. A length beyond that comes from a
+/// damaged header, and allocating it would end the process instead of
+/// failing the read.
+fn inflate(data: &[u8], len: usize) -> Result<Vec<u8>, String> {
+    if len / 1032 > data.len() {
+        return Err(format!("{} bytes cannot hold {len}", data.len()));
+    }
+    let mut buf = vec![0u8; len];
+    decompress(data, &mut buf).map_err(|e| format!("{e:?}"))?;
+    Ok(buf)
+}
+
 /// Hydrate a single [`TilesetChunk`] into [`Tileset`].
 ///
 /// Inline tile data (`TilesetFlags::TILES`) is decompressed; the on-disk
@@ -771,11 +802,14 @@ fn build_tileset(chunk: &TilesetChunk<'_>) -> Result<Tileset, CodecError> {
                 id,
                 message: "tileset byte size overflowed usize".into(),
             })?;
-        let mut buf = vec![0u8; total];
-        decompress(tiles_block.data, &mut buf).map_err(|e| CodecError::TilesetDecode {
-            id,
-            message: format!("{e:?}"),
-        })?;
+        if bytes_per_tile == 0 {
+            return Err(CodecError::TilesetDecode {
+                id,
+                message: format!("tiles of {tile_w}x{tile_h} pixels"),
+            });
+        }
+        let buf = inflate(tiles_block.data, total)
+            .map_err(|message| CodecError::TilesetDecode { id, message })?;
         buf.chunks_exact(bytes_per_tile)
             .map(|tile_bytes| TileImage {
                 pixels: PixelBuffer {
@@ -826,9 +860,8 @@ fn decode_image(image: &AseImage<'_>, color_mode: ColorMode) -> Result<PixelBuff
     let width = u32::from(image.width);
     let height = u32::from(image.height);
     let target_size = (width as usize) * (height as usize) * color_mode.bytes_per_pixel();
-    let mut data = vec![0u8; target_size];
-    if image.compressed {
-        decompress(image.data, &mut data).map_err(|e| CodecError::Image(format!("{e:?}")))?;
+    let data = if image.compressed {
+        inflate(image.data, target_size).map_err(CodecError::Image)?
     } else {
         if image.data.len() < target_size {
             return Err(CodecError::Image(format!(
@@ -837,8 +870,8 @@ fn decode_image(image: &AseImage<'_>, color_mode: ColorMode) -> Result<PixelBuff
                 target_size
             )));
         }
-        data.copy_from_slice(&image.data[..target_size]);
-    }
+        image.data[..target_size].to_vec()
+    };
     Ok(PixelBuffer {
         width,
         height,
@@ -850,6 +883,36 @@ fn decode_image(image: &AseImage<'_>, color_mode: ColorMode) -> Result<PixelBuff
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn tileset_chunk(size: u16, number_of_tiles: u32, data: &[u8]) -> Result<Tileset, CodecError> {
+        build_tileset(&TilesetChunk {
+            id: 0,
+            flags: TilesetFlags::TILES,
+            number_of_tiles,
+            width: size,
+            height: size,
+            base_index: 1,
+            name: "t",
+            external_file: None,
+            tiles: Some(aseprite_loader::binary::chunks::tileset::TilesetTiles { data }),
+        })
+    }
+
+    /// A damaged tile count asked for terabytes, which ends the process
+    /// (in the browser: the editor with every open document).
+    #[test]
+    fn build_tileset_with_an_impossible_tile_count_returns_err() {
+        let data = [0x78, 0x9c, 0x03, 0, 0, 0, 0, 1];
+        let err = tileset_chunk(u16::MAX, u32::MAX / 4, &data).unwrap_err();
+        assert!(matches!(err, CodecError::TilesetDecode { .. }), "{err:?}");
+    }
+
+    #[test]
+    fn build_tileset_with_zero_sized_tiles_returns_err() {
+        let data = [0x78, 0x9c, 0x03, 0, 0, 0, 0, 1];
+        let err = tileset_chunk(0, 3, &data).unwrap_err();
+        assert!(matches!(err, CodecError::TilesetDecode { .. }), "{err:?}");
+    }
 
     #[test]
     fn empty_byte_slice_returns_parse_error() {

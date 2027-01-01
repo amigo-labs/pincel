@@ -278,6 +278,13 @@ fn prepare(root: &Path, dir: &Path, launch: &Launch) -> std::io::Result<()> {
     Ok(())
 }
 
+/// The arguments of `kill` for the process group `pid`. Without the `--`,
+/// procps 4.0.4 (Debian, Ubuntu 24.04) reads only the first digit of the
+/// group: `-1234` became `-1`, every process the user may signal.
+pub(super) fn kill_group_args(pid: u32) -> [String; 3] {
+    ["-KILL".to_owned(), "--".to_owned(), format!("-{pid}")]
+}
+
 /// End process `pid` and its children: on Windows the whole tree (an npm
 /// `.cmd` shim runs Node as its child), elsewhere its process group.
 pub(super) fn kill_tree(pid: u32) {
@@ -287,7 +294,7 @@ pub(super) fn kill_tree(pid: u32) {
         c
     } else {
         let mut c = Command::new("kill");
-        c.args(["-KILL", &format!("-{pid}")]);
+        c.args(kill_group_args(pid));
         c
     };
     #[cfg(windows)]
