@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.23.1](https://github.com/amigo-labs/pincel/compare/v1.23.0...v1.23.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **pincel-core:** report damaged .aseprite files instead of crashing ([c73ad49](https://github.com/amigo-labs/pincel/commit/c73ad4990409f83c9cdb7d80c6288637ee332e92))
+* **pincel-image-core:** refuse an OpenRaster file with an impossible canvas ([03564dd](https://github.com/amigo-labs/pincel/commit/03564dd0f5bf26e12fedeb3db51bb80034d3830a))
+* stop only the chat's own processes, and report damaged files instead of crashing ([70b54e5](https://github.com/amigo-labs/pincel/commit/70b54e5b1609c4a6728458c8419d6c856fff283d))
+* **tauri:** stop only the chat's own processes on Linux ([478e849](https://github.com/amigo-labs/pincel/commit/478e8498f6c0f9dea348c376bf7dc772e5d1958b))
+
 ## [1.23.0](https://github.com/amigo-labs/pincel/compare/v1.22.0...v1.23.0) (2026-12-25)
 
 
