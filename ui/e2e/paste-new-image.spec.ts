@@ -44,6 +44,9 @@ async function closeTab(page: Page): Promise<void> {
     .getByRole('button', { name: /^Close / })
     .click();
   await expect(page.getByRole('heading', { name: 'Pincel', exact: true })).toBeVisible();
+  // The pointer rests where the next tab will show; its tooltip would then
+  // take the tab's title, which the tests look the tab up by.
+  await page.mouse.move(0, 0);
 }
 
 test('Ctrl+V on the start screen opens the clipboard image as a new Image document (AC-22)', async ({
