@@ -1,0 +1,9 @@
+# Rust crates
+
+Pitfalls of the library crates. Rules for every crate: `AGENTS.md` at the repository root, §5 and §6.1.
+
+- **`aseprite-loader` accepts any chunk order; Aseprite does not.** The loader collects every chunk of a frame before resolving it. Aseprite's decoder resolves while it reads: a tilemap layer needs its Tileset chunk earlier, and a User Data chunk attaches to the chunk read just before it. A write → `aseprite-loader` round trip therefore does not prove Aseprite can open the file. Pin the chunk order with tests (`crates/aseprite-writer/tests/roundtrip.rs`). After a writer change, repeat the manual check in `crates/pincel-core/tests/fixtures/aseprite-compat-check.md`.
+- **`JsError` panics in native tests.** Building a `wasm_bindgen::JsError` outside wasm32 panics ("cannot call wasm-bindgen imported functions on non-wasm targets"), so a `cargo test` of a wasm crate cannot assert the `Err` of an exported function that returns `Result<_, JsError>` (an unknown handle, say). Test the Rust helper behind it instead.
+- **The zip crate stamps the host OS into each entry.** Without `.system(zip::System::Unix)` an archive written on Windows differs from the same archive written in wasm or on Linux (`codec/ora.rs` `stored()`).
+- **The OCR wasm32 test builds its own target.** `read_page_8192_square_page_reads_in_wasm32` (`crates/pincel-ocr/tests/page.rs`) builds an example for `wasm32-unknown-unknown` under `target/tmp/` and runs it in Node: it needs that target and Node, and its first build adds about a minute to `cargo test -p pincel-ocr`.
+- **A killed Windows build leaves link artifacts the linker rejects.** When a `cargo build` / `cargo test` is stopped mid-link (a restarted agent, a closed terminal), the next run can fail with `LNK1207` (incompatible PDB) or `LNK1328` (string table missing) for that test binary — not a code failure. `cargo clean -p <crate>` and rerun.

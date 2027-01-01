@@ -3,7 +3,7 @@
 //!
 //! Sister command to [`SetPixel`], targeting `Tileset::tiles[tile_id].pixels`
 //! instead of an image cel. Used by the Tileset Editor sub-mode
-//! (see `docs/specs/pincel.md` §5.3 / CLAUDE.md M8.7d).
+//! (see `docs/specs/pincel.md` §5.3).
 
 use crate::document::{CelMap, ColorMode, Rgba, Sprite, TilesetId};
 

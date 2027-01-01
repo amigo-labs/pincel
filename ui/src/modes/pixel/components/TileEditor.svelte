@@ -3,7 +3,7 @@
   import { packColor } from '../../../lib/color';
   import type { Document } from '../../../lib/core';
 
-  // Inline Tileset Editor sub-mode (CLAUDE.md M8.7d, spec §5.3).
+  // Inline Tileset Editor sub-mode (spec §5.3).
   //
   // Renders the active tile magnified, intercepts clicks / drags, and
   // routes per-pixel paint through `Document::set_tile_pixel`. The

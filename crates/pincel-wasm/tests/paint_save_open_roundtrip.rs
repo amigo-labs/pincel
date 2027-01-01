@@ -1,6 +1,6 @@
 //! End-to-end Aseprite round-trip exercised through the wasm surface.
 //!
-//! Closes the programmatic gap behind CLAUDE.md M6.7: we paint a few
+//! Closes the programmatic gap behind milestone M6.7: we paint a few
 //! recognisable pixels through `Document::apply_tool`, serialise the
 //! result with `saveAseprite`, parse the bytes back with
 //! `openAseprite`, and assert the painted pixels survive in the

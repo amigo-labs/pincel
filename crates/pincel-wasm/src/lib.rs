@@ -6,7 +6,7 @@
 //! `drainEvents`) and the public-package surface in §17.5
 //! (`Pincel.create`, `openFile`, `saveAseprite`, `on('change' | 'save')`).
 //!
-//! Phase 1 / CLAUDE.md M6 lands the surface incrementally. The current
+//! Milestone M6 lands the surface incrementally. The current
 //! cut covers `Document::new` (with a default-layer / cel bootstrap),
 //! opening / saving Aseprite byte buffers, full-canvas
 //! `Document::compose`, basic dimension getters, `applyTool` with a

@@ -1,5 +1,5 @@
 # Performance benchmarks (docs/specs/performance-benchmarks.md, budgets in
-# docs/specs/pincel.md §4.5). Kept out of the PR gate (CLAUDE.md §7.5):
+# docs/specs/pincel.md §4.5). Kept out of the PR gate (AGENTS.md §7.5):
 # runs on manual dispatch (to prove a single PR, pick its branch) and
 # nightly on `main`, skipping nights without a new commit.
 #
