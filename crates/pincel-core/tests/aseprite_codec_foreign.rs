@@ -286,6 +286,19 @@ fn read_aseprite_non_aseprite_bytes_returns_parse_error() {
     assert!(matches!(err, CodecError::Parse(_)), "got {err:?}");
 }
 
+// --- damaged files ----------------------------------------------------------
+
+#[test]
+fn read_aseprite_cel_behind_the_last_layer_returns_err() {
+    // Index 1 in a one-layer file is where `aseprite-loader` panicked.
+    let err = read_aseprite(&one_layer_file(raw_cel(1, 1, 1, &RED)))
+        .expect_err("cel on layer 1 of 1 is refused");
+    assert!(
+        matches!(err, CodecError::LayerIndexOutOfRange { index: 1 }),
+        "got {err:?}"
+    );
+}
+
 // --- AC-16: indexed / grayscale ---------------------------------------------
 
 #[test]
