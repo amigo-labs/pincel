@@ -25,7 +25,7 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 use super::{CodecError, decode, to_png_bytes};
 use crate::color::BlendMode;
 use crate::document::tree::subtree_end;
-use crate::document::{Document, GenerationInfo, ImageBuffer, Layer, MAX_LAYERS};
+use crate::document::{CanvasSize, Document, GenerationInfo, ImageBuffer, Layer, MAX_LAYERS};
 use crate::error::DocumentError;
 use crate::render::compose;
 use crate::transform::{Interpolation, scale};
@@ -363,6 +363,8 @@ pub fn from_ora_bytes(bytes: &[u8]) -> Result<Document, OraError> {
             .ok_or_else(|| OraError::Stack(format!("<image> needs a numeric `{name}`")))
     };
     let (w, h) = (dim("w")?, dim("h")?);
+    // Before any layer is padded to the canvas.
+    CanvasSize::new(w, h)?;
 
     // Document order is top-most first, each group before its children.
     // `items[i].1` is the item index of the group holding item `i`.
@@ -871,6 +873,20 @@ mod tests {
         assert!(matches!(
             err,
             OraError::Document(DocumentError::LayerLimit { .. })
+        ));
+    }
+
+    #[test]
+    fn from_ora_bytes_with_an_impossible_canvas_returns_err() {
+        // The layers were padded to the canvas before its size was checked.
+        let bytes = ora_with_stack(
+            "<image w='4000000000' h='4000000000'><stack>\
+             <layer src='a.png'/></stack></image>",
+        );
+        let err = from_ora_bytes(&bytes).unwrap_err();
+        assert!(matches!(
+            err,
+            OraError::Document(DocumentError::InvalidCanvasSize { .. })
         ));
     }
 
