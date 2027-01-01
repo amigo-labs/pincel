@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use super::adapter::{self, Kind, Stream};
 use super::claude::{self, Parser};
 use super::find::find_in;
-use super::run::{Answer, Assistant, Sink};
+use super::run::{Answer, Assistant, Sink, kill_group_args};
 use super::{ChatEvent, Hint, Outcome};
 
 /// Collects the events per chat and wakes waiters on `done`.
@@ -339,6 +339,13 @@ fn an_answer_streams_events_records_its_inputs_and_finishes() {
         !assistant.chat_dir("c1").exists(),
         "the chat folder goes with the chat"
     );
+}
+
+/// Without `--`, procps 4.0.4 takes `-1234` for `-1`: Stop ended every
+/// process of the user.
+#[test]
+fn kill_group_args_keep_the_group_out_of_the_options() {
+    assert_eq!(kill_group_args(1234), ["-KILL", "--", "-1234"]);
 }
 
 #[test]
