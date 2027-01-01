@@ -12,6 +12,9 @@ import {
   menu,
   pixelCanvas,
   waitForEditor,
+  zoomActual,
+  zoomFit,
+  zoomReadout,
 } from '../e2e/helpers';
 import {
   durationMetrics,
@@ -116,7 +119,7 @@ test('image 4K, 10 layers: brush, pan / zoom, recompose, effect, save and export
   await test.step('brush dab → pixels on screen, at fit zoom and at 100 %', async () => {
     await startRecording(page);
     await stroke(page, [c.x - span, c.y - span / 2], [c.x + span, c.y + span / 2], 60);
-    await page.getByRole('button', { name: 'Actual size' }).click();
+    await zoomActual(page);
     await stroke(page, [c.x - span, c.y + span / 2], [c.x + span, c.y - span / 2], 60);
     const rec = await stopRecording(page);
     expect(rec.latencies.length).toBeGreaterThan(0);
@@ -124,7 +127,7 @@ test('image 4K, 10 layers: brush, pan / zoom, recompose, effect, save and export
       ...frameMetrics(rec),
       ...latencyMetrics(rec),
     });
-    await page.getByRole('button', { name: /Fit to window/ }).click();
+    await zoomFit(page);
   });
 
   await test.step('pan (middle-button drag) and zoom (wheel)', async () => {
@@ -139,7 +142,7 @@ test('image 4K, 10 layers: brush, pan / zoom, recompose, effect, save and export
     }
     const rec = await stopRecording(page);
     record('image-pan-zoom-4k', 'Pan / zoom, Image 4K 10 layers', frameMetrics(rec));
-    await page.getByRole('button', { name: /Fit to window/ }).click();
+    await zoomFit(page);
   });
 
   await test.step('full recompose (toggle a layer’s visibility)', async () => {
@@ -328,7 +331,7 @@ test('image 4K, 10 layers: memory after 50 undo steps', async ({ page }) => {
 test('pixel: pencil drag on 256×256 at zoom 32', async ({ page }) => {
   await createDocument(page, 'pixel', { width: 256, height: 256 });
   const surface = pixelCanvas(page);
-  const zoom = page.getByRole('button', { name: /Fit to window/ });
+  const zoom = zoomReadout(page);
   for (let i = 0; i < 8 && !(await zoom.textContent())?.includes('32'); i++) {
     await page.keyboard.press('+');
   }
